@@ -1,0 +1,260 @@
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DOORS, DoorId } from '../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
+
+interface DoorsSectionProps {
+  activeRoom: DoorId | null;
+  onOpenRoom: (roomId: DoorId) => void;
+}
+
+export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const doorLeafRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const portalRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [hoveredDoor, setHoveredDoor] = useState<DoorId | null>(null);
+  const [isZooming, setIsZooming] = useState(false);
+
+  const prefersReducedMotion = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Reset doors cleanly whenever returning from a room
+  useEffect(() => {
+    if (activeRoom !== null) return;
+    setIsZooming(false);
+    setHoveredDoor(null);
+
+    if (gridRef.current) {
+      gsap.set(gridRef.current, { clearProps: 'transform,opacity' });
+    }
+    DOORS.forEach((door) => {
+      const leaf = doorLeafRefs.current[door.id];
+      const portal = portalRefs.current[door.id];
+      if (leaf) {
+        gsap.to(leaf, {
+          rotateY: 0,
+          duration: prefersReducedMotion() ? 0 : 0.45,
+          ease: 'power2.out',
+        });
+      }
+      if (portal) {
+        gsap.set(portal, { clearProps: 'transform,opacity,zIndex' });
+      }
+    });
+  }, [activeRoom]);
+
+  // Subtle entrance reveal on scroll
+  useEffect(() => {
+    if (prefersReducedMotion() || !sectionRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.door-card-item', {
+        y: 28,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.09,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 80%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
+  const handlePeek = (doorId: DoorId, open: boolean) => {
+    if (isZooming) return;
+    setHoveredDoor(open ? doorId : null);
+    const leaf = doorLeafRefs.current[doorId];
+    if (!leaf) return;
+
+    if (prefersReducedMotion()) {
+      gsap.set(leaf, { rotateY: open ? -26 : 0 });
+      return;
+    }
+
+    gsap.to(leaf, {
+      rotateY: open ? -26 : 0,
+      duration: 0.35,
+      ease: 'power2.out',
+      transformOrigin: 'left center',
+    });
+  };
+
+  const handleEnterDoor = (doorId: DoorId) => {
+    if (isZooming) return;
+    setIsZooming(true);
+
+    const leaf = doorLeafRefs.current[doorId];
+    const portal = portalRefs.current[doorId];
+
+    if (prefersReducedMotion() || !leaf || !portal) {
+      onOpenRoom(doorId);
+      setIsZooming(false);
+      return;
+    }
+
+    // Bring clicked portal forward and calculate camera zoom center
+    gsap.set(portal, { zIndex: 30 });
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        onOpenRoom(doorId);
+      },
+    });
+
+    tl.to(leaf, {
+      rotateY: -108,
+      duration: 0.42,
+      ease: 'power3.inOut',
+      transformOrigin: 'left center',
+    }).to(
+      portal,
+      {
+        scale: 2.35,
+        opacity: 0,
+        duration: 0.48,
+        ease: 'power2.in',
+        transformOrigin: 'center center',
+      },
+      '-=0.12'
+    );
+  };
+
+  return (
+    <section
+      id="doors"
+      ref={sectionRef}
+      className="snap-start scroll-mt-16 border-b border-[#D4DBE4] bg-[#EEF1F5] py-16 sm:py-24 dark:border-[#263042] dark:bg-[#141923]"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono-tabular text-xs font-medium text-[#1D4ED8] dark:text-[#4F83FF]">
+              Interactive Directory
+            </p>
+            <h2 className="font-display mt-2 max-w-xl text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-4xl dark:text-[#F1F4F9]">
+              Choose a door to step inside
+            </h2>
+          </div>
+          <p className="max-w-sm text-sm leading-relaxed text-[#556070] dark:text-[#94A3B8]">
+            Hover or focus on any arch to peek inside. Click to swing it open and enter that section.
+          </p>
+        </div>
+
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {DOORS.map((door) => {
+            const isPeeking = hoveredDoor === door.id;
+            return (
+              <div
+                key={door.id}
+                ref={(el) => {
+                  portalRefs.current[door.id] = el;
+                }}
+                className="door-card-item flex flex-col items-center"
+              >
+                {/* Arched Architectural Door Frame */}
+                <div className="perspective-1400 relative w-full max-w-[260px]">
+                  <button
+                    type="button"
+                    onClick={() => handleEnterDoor(door.id)}
+                    onMouseEnter={() => handlePeek(door.id, true)}
+                    onMouseLeave={() => handlePeek(door.id, false)}
+                    onFocus={() => handlePeek(door.id, true)}
+                    onBlur={() => handlePeek(door.id, false)}
+                    aria-label={`Open ${door.label} door. Inside: ${door.insideList.join(', ')}`}
+                    className="group relative block w-full cursor-pointer rounded-t-[130px] rounded-b-lg border-4 border-[#CBD5E1] bg-[#0F172A] p-2 shadow-md transition-shadow hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8] dark:border-[#334155] dark:bg-[#05080F] dark:focus-visible:outline-[#4F83FF]"
+                  >
+                    {/* Interior Alcove (revealed as door swings open) */}
+                    <div className="relative flex aspect-[3/4.4] w-full flex-col justify-end overflow-hidden rounded-t-[118px] rounded-b-sm bg-gradient-to-b from-[#0F172A] via-[#1E293B] to-[#0B0E14] p-4 text-left">
+                      {/* Soft interior spotlight */}
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-x-4 top-6 h-24 rounded-full bg-white/10 blur-xl transition-opacity duration-300 ${
+                          isPeeking ? 'opacity-100' : 'opacity-20'
+                        }`}
+                      />
+
+                      <div className="relative z-0 space-y-2 pb-2 pl-6">
+                        <p className="font-mono-tabular text-[11px] font-medium text-[#93C5FD]">
+                          Inside {door.label}
+                        </p>
+                        <ul className="space-y-1.5 text-xs font-medium text-[#F1F4F9]">
+                          {door.insideList.map((item) => (
+                            <li key={item} className="leading-snug">
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* 3D Hinged Door Leaf */}
+                      <div
+                        ref={(el) => {
+                          doorLeafRefs.current[door.id] = el;
+                        }}
+                        className={`preserve-3d absolute inset-0 flex flex-col items-center justify-between rounded-t-[118px] rounded-b-sm border border-white/15 px-5 py-7 shadow-inner ${door.doorBg}`}
+                        style={{ transformOrigin: 'left center' }}
+                      >
+                        {/* Recessed inner arch moulding */}
+                        <div
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute inset-3 rounded-t-[106px] rounded-b-xs border ${door.doorAccent}`}
+                        />
+
+                        {/* Engraved Brass Name Plate */}
+                        <div className="relative z-10 mt-6 rounded-sm border border-[#F59E0B]/50 bg-[#FFFBEB] px-3.5 py-1.5 text-center shadow-xs dark:bg-[#FEF3C7]">
+                          <span className="font-mono-tabular block text-[10px] font-medium text-[#92400E]">
+                            {door.plateNumber}
+                          </span>
+                          <span className="font-display block text-sm font-bold tracking-tight text-[#12161F]">
+                            {door.label}
+                          </span>
+                        </div>
+
+                        {/* Middle architectural panel */}
+                        <div
+                          aria-hidden="true"
+                          className="relative z-10 my-auto h-20 w-full max-w-[110px] rounded-sm border border-white/15 bg-black/10"
+                        />
+
+                        {/* Brass Door Handle (right side) */}
+                        <div
+                          aria-hidden="true"
+                          className="absolute right-4 top-1/2 z-10 flex -translate-y-1/2 items-center"
+                        >
+                          <div className="flex h-9 w-3 flex-col items-center justify-center rounded-full border border-[#B45309] bg-gradient-to-b from-[#FDE68A] via-[#F59E0B] to-[#B45309] shadow-sm">
+                            <span className="h-2.5 w-1 rounded-full bg-[#78350F]/40" />
+                          </div>
+                          <div className="-ml-1.5 h-2 w-5 rounded-full bg-gradient-to-r from-[#F59E0B] to-[#FDE68A] shadow-xs transition-transform duration-200 group-hover:rotate-[-8deg]" />
+                        </div>
+
+                        {/* Threshold step detail */}
+                        <div className="relative z-10 font-mono-tabular text-[11px] font-medium text-white/80">
+                          Click to enter
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+
+                {/* Below-door quiet summary */}
+                <p className="mt-4 max-w-[240px] text-center text-xs leading-relaxed text-[#556070] dark:text-[#94A3B8]">
+                  {door.summary}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+    scroll-snap-type: y proximity;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* 3D Perspective utilities for Flip Calendar and Arched Doors */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.perspective-1400 {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Subtle architectural graph-paper background for Hero & Story */
+.bg-math-grid {
+  background-image:
+    linear-gradient(to right, rgba(18, 22, 31, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 22, 31, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.dark .bg-math-grid {
+  background-image:
+    linear-gradient(to right, rgba(241, 244, 249, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(241, 244, 249, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Respect reduced motion for CSS scroll & transitions */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+}
