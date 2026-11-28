@@ -1,4 +1,6 @@
-export const WHATSAPP_NUMBER = '254115868897';
+import { WHATSAPP_NUMBER } from '../data/portfolioData';
+
+export { WHATSAPP_NUMBER };
 
 export function getLocalTodayIso(): string {
   const now = new Date();

@@ -114,8 +114,18 @@ export const PROFILE = {
   flipRoles: ['Software Developer', 'Data Analyst', 'Maths Tutor'] as const,
 };
 
+export function toWhatsAppNumber(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('0')) {
+    return `254${digits.slice(1)}`;
+  }
+  return digits;
+}
+
+export const WHATSAPP_NUMBER = toWhatsAppNumber(PROFILE.phone);
+
 export interface SocialLinkItem {
-  id: 'github' | 'linkedin' | 'twitter';
+  id: 'github' | 'linkedin' | 'instagram' | 'whatsapp' | 'facebook';
   label: string;
   url: string;
 }
@@ -123,7 +133,9 @@ export interface SocialLinkItem {
 export const SOCIAL_LINKS: SocialLinkItem[] = [
   { id: 'github', label: 'GitHub', url: 'https://github.com/Mark-hiram' },
   { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com' },
-  { id: 'twitter', label: 'Twitter', url: 'https://twitter.com' },
+  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com' },
+  { id: 'whatsapp', label: 'WhatsApp', url: `https://wa.me/${WHATSAPP_NUMBER}` },
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com' },
 ];
 
 // Add real projects below using the ProjectItem fields:
