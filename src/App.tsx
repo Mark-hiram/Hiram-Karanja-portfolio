@@ -10,6 +10,7 @@ import { BackToTopButton } from './components/BackToTopButton';
 import { BookingModal } from './components/BookingModal';
 import { CertificatesSection } from './components/CertificatesSection';
 import { ContactFooter } from './components/ContactFooter';
+import { ContactSection } from './components/ContactSection';
 import { DoorsSection } from './components/DoorsSection';
 import { FeedbackSection } from './components/FeedbackSection';
 import { GallerySection } from './components/GallerySection';
@@ -157,11 +158,11 @@ export default function App() {
         />
         <MyStorySection />
         <WhyBookMeSection onOpenBooking={() => setBookingOpen(true)} />
+        <ContactSection onOpenBooking={() => setBookingOpen(true)} />
         <FeedbackSection />
       </main>
 
       <ContactFooter
-        onOpenBooking={() => setBookingOpen(true)}
         onOpenProjects={() => handleOpenRoom('projects')}
       />
 

@@ -121,7 +121,7 @@ export function FeedbackSection() {
     <section
       id="feedback"
       ref={sectionRef}
-      className="snap-start scroll-mt-16 border-b border-[#D4DBE4] bg-[#F7F8FA] py-16 sm:py-24 dark:border-[#263042] dark:bg-[#0B0E14]"
+      className="snap-start scroll-mt-16 border-b border-[#D4DBE4] bg-[#EEF1F5] py-16 sm:py-24 dark:border-[#263042] dark:bg-[#141923]"
     >
       <div ref={containerRef} className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -147,7 +147,7 @@ export function FeedbackSection() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className={`rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#141923] ${
+            className={`rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#0B0E14] ${
               approvedFeedback.length > 0 ? 'lg:col-span-6' : ''
             }`}
           >
@@ -173,7 +173,7 @@ export function FeedbackSection() {
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? 'feedback-name-error' : undefined}
                   placeholder={t.feedback.namePlaceholder}
-                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-3.5 py-2.5 text-sm text-[#12161F] focus:border-[#1D4ED8] focus:outline-none dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:focus:border-[#4F83FF]"
+                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-3.5 py-2.5 text-sm text-[#12161F] focus:border-[#1D4ED8] focus:outline-none dark:border-[#263042] dark:bg-[#141923] dark:text-[#F1F4F9] dark:focus:border-[#4F83FF]"
                 />
                 {errors.name && (
                   <p
@@ -206,7 +206,7 @@ export function FeedbackSection() {
                   aria-describedby={
                     errors.service ? 'feedback-service-error' : undefined
                   }
-                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-3.5 py-2.5 text-sm text-[#12161F] focus:border-[#1D4ED8] focus:outline-none dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:focus:border-[#4F83FF]"
+                  className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-3.5 py-2.5 text-sm text-[#12161F] focus:border-[#1D4ED8] focus:outline-none dark:border-[#263042] dark:bg-[#141923] dark:text-[#F1F4F9] dark:focus:border-[#4F83FF]"
                 >
                   <option value="">{t.feedback.servicePlaceholder}</option>
                   {SERVICE_KEYS.map((key) => (
@@ -268,7 +268,7 @@ export function FeedbackSection() {
                       }}
                       onMouseEnter={() => setHoverRating(star)}
                       onKeyDown={(e) => handleStarKeyDown(e, star)}
-                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] transition-colors hover:border-[#D97706] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:border-[#263042] dark:bg-[#0B0E14] dark:hover:border-[#F59E0B] dark:focus-visible:outline-[#4F83FF]"
+                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] transition-colors hover:border-[#D97706] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:border-[#263042] dark:bg-[#141923] dark:hover:border-[#F59E0B] dark:focus-visible:outline-[#4F83FF]"
                     >
                       <Star
                         aria-hidden="true"
@@ -320,7 +320,7 @@ export function FeedbackSection() {
                   errors.comment ? 'feedback-comment-error' : undefined
                 }
                 placeholder={t.feedback.commentPlaceholder}
-                className="mt-1.5 w-full rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-3.5 py-2.5 text-sm text-[#12161F] focus:border-[#1D4ED8] focus:outline-none dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:focus:border-[#4F83FF]"
+                className="mt-1.5 w-full rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-3.5 py-2.5 text-sm text-[#12161F] focus:border-[#1D4ED8] focus:outline-none dark:border-[#263042] dark:bg-[#141923] dark:text-[#F1F4F9] dark:focus:border-[#4F83FF]"
               />
               {errors.comment && (
                 <p
@@ -390,7 +390,7 @@ export function FeedbackSection() {
                   return (
                     <article
                       key={entry.id}
-                      className="rounded-2xl border border-[#D4DBE4] bg-white p-6 dark:border-[#263042] dark:bg-[#141923]"
+                      className="rounded-2xl border border-[#D4DBE4] bg-white p-6 dark:border-[#263042] dark:bg-[#0B0E14]"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
