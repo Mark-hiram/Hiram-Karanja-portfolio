@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { useLanguage } from '../context/LanguageContext';
 
 interface PullCordThemeSwitchProps {
   isDark: boolean;
@@ -7,6 +8,7 @@ interface PullCordThemeSwitchProps {
 }
 
 export function PullCordThemeSwitch({ isDark, onToggle }: PullCordThemeSwitchProps) {
+  const { t } = useLanguage();
   const cordGroupRef = useRef<HTMLDivElement>(null);
   const cordLineRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLButtonElement>(null);
@@ -180,8 +182,8 @@ export function PullCordThemeSwitch({ isDark, onToggle }: PullCordThemeSwitchPro
         onPointerUp={handlePointerUp}
         onKeyDown={handleKeyDown}
         aria-pressed={isDark}
-        aria-label={isDark ? 'Pull cord to switch to light mode' : 'Pull cord to switch to dark mode'}
-        title={isDark ? 'Pull for light mode' : 'Pull for dark mode'}
+        aria-label={isDark ? t.pullCord.toLight : t.pullCord.toDark}
+        title={isDark ? t.pullCord.toLight : t.pullCord.toDark}
         className="group relative -mt-0.5 flex h-11 w-11 cursor-grab items-start justify-center pt-0.5 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:focus-visible:outline-[#4F83FF]"
       >
         <span className="flex flex-col items-center transition-transform duration-150 group-hover:translate-y-0.5">

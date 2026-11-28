@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ArrowDownRight, RotateCw } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/portfolioData';
 
 export function HeroSection() {
-  const roles = PROFILE.flipRoles;
+  const { t } = useLanguage();
+  const roles = t.hero.roles;
   const [roleIndex, setRoleIndex] = useState(0);
   const [nextIndex, setNextIndex] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
@@ -105,9 +107,9 @@ export function HeroSection() {
           </p>
 
           <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-balance text-[#12161F] sm:text-5xl lg:text-[3.5rem] dark:text-[#F1F4F9]">
-            Hi, I&apos;m {PROFILE.name}.
+            {t.hero.greetingPrefix} {PROFILE.name}.
             <span className="mt-2 block text-[#556070] dark:text-[#94A3B8]">
-              I am a
+              {t.hero.iAmA}
             </span>
           </h1>
 
@@ -146,7 +148,7 @@ export function HeroSection() {
                 <button
                   type="button"
                   onClick={advanceFlip}
-                  aria-label={`Current role: ${roles[roleIndex]}. Click to flip to next role.`}
+                  aria-label={`${roles[roleIndex]}. ${t.hero.clickToFlip}`}
                   className="w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8] dark:focus-visible:outline-[#4F83FF]"
                 >
                   <div
@@ -180,7 +182,7 @@ export function HeroSection() {
                       <span className="font-mono-tabular">
                         0{roleIndex + 1} / 0{roles.length}
                       </span>
-                      <span>Click page to flip</span>
+                      <span>{t.hero.clickToFlip}</span>
                     </div>
                   </div>
                 </button>
@@ -189,7 +191,7 @@ export function HeroSection() {
           </div>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-[#556070] dark:text-[#94A3B8]">
-            BSc Mathematics and Computer Science graduate with a foundation in telecommunication and information systems, experienced in machine learning, graphical design, IoT systems, coding, and ICT support.
+            {t.hero.bio}
           </p>
 
           {/* Action Buttons */}
@@ -198,7 +200,7 @@ export function HeroSection() {
               href="#contact"
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
             >
-              Start a project
+              {t.hero.startProject}
               <ArrowDownRight aria-hidden="true" className="h-4 w-4" />
             </a>
 
@@ -206,12 +208,12 @@ export function HeroSection() {
               href="#doors"
               className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#D4DBE4] bg-white px-6 py-2.5 text-sm font-semibold text-[#12161F] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#141923] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
             >
-              See my work
+              {t.hero.seeWork}
             </a>
           </div>
         </div>
 
-        {/* Right Column: Cut-out Photo */}
+        {/* Right Column: Graduation Portrait */}
         <div
           ref={heroRightRef}
           className="flex items-center justify-center lg:col-span-5 lg:justify-end"
@@ -223,13 +225,12 @@ export function HeroSection() {
               className="absolute -inset-3 rounded-t-[190px] rounded-b-2xl border border-dashed border-[#CBD5E1] dark:border-[#263042]"
             />
 
-            {/* Cut-out Silhouette Container (arched architectural frame crops studio edge cleanly) */}
+            {/* Arched Portrait Container */}
             <div className="relative overflow-hidden rounded-t-[180px] rounded-b-2xl border border-[#D4DBE4] bg-gradient-to-b from-[#EEF1F5] to-[#E2E7EE] shadow-lg dark:border-[#263042] dark:from-[#1B2230] dark:to-[#141923]">
               <img
                 src={PROFILE.heroImage}
-                alt={`Studio cut-out portrait of ${PROFILE.name}`}
-                referrerPolicy="no-referrer"
-                className="aspect-[3/4] w-full object-cover object-[66%_top] drop-shadow-[0_18px_24px_rgba(18,22,31,0.18)]"
+                alt={t.hero.portraitAlt}
+                className="aspect-[3/4] w-full object-cover object-top"
               />
               {/* Clean editorial caption plate at base */}
               <div className="flex items-center justify-between border-t border-[#D4DBE4] bg-white/95 px-5 py-3 text-xs backdrop-blur-xs dark:border-[#263042] dark:bg-[#141923]/95">

@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { DOORS, DoorId } from '../data/portfolioData';
+import { useLanguage } from '../context/LanguageContext';
+import { DOORS, DoorId, HAS_REAL_PROJECTS } from '../data/portfolioData';
+import { useSectionEntrance } from '../hooks/useSectionEntrance';
+import { hasPlaceholder } from '../utils/placeholders';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,8 +14,14 @@ interface DoorsSectionProps {
 }
 
 export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
+  const { t } = useLanguage();
+  const visibleDoors = DOORS.filter(
+    (door) => door.id !== 'projects' || HAS_REAL_PROJECTS
+  );
   const sectionRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  useSectionEntrance(sectionRef, containerRef);
   const doorLeafRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const portalRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [hoveredDoor, setHoveredDoor] = useState<DoorId | null>(null);
@@ -31,7 +40,7 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
     if (gridRef.current) {
       gsap.set(gridRef.current, { clearProps: 'transform,opacity' });
     }
-    DOORS.forEach((door) => {
+    visibleDoors.forEach((door) => {
       const leaf = doorLeafRefs.current[door.id];
       const portal = portalRefs.current[door.id];
       if (leaf) {
@@ -45,7 +54,7 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
         gsap.set(portal, { clearProps: 'transform,opacity,zIndex' });
       }
     });
-  }, [activeRoom]);
+  }, [activeRoom, visibleDoors]);
 
   // Subtle entrance reveal on scroll
   useEffect(() => {
@@ -132,27 +141,35 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
       ref={sectionRef}
       className="snap-start scroll-mt-16 border-b border-[#D4DBE4] bg-[#EEF1F5] py-16 sm:py-24 dark:border-[#263042] dark:bg-[#141923]"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div ref={containerRef} className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="font-mono-tabular text-xs font-medium text-[#1D4ED8] dark:text-[#4F83FF]">
-              Interactive Directory
+              {t.doors.eyebrow}
             </p>
             <h2 className="font-display mt-2 max-w-xl text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-4xl dark:text-[#F1F4F9]">
-              Choose a door to step inside
+              {t.doors.heading}
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[#556070] dark:text-[#94A3B8]">
-            Hover or focus on any arch to peek inside. Click to swing it open and enter that section.
+            {t.doors.subtitle}
           </p>
         </div>
 
         <div
           ref={gridRef}
-          className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4"
+          className={`grid grid-cols-1 gap-8 ${
+            visibleDoors.length === 3
+              ? 'md:grid-cols-3'
+              : 'sm:grid-cols-2 lg:grid-cols-4'
+          }`}
         >
-          {DOORS.map((door) => {
+          {visibleDoors.map((door) => {
             const isPeeking = hoveredDoor === door.id;
+            const doorText = t.doors.items[door.id];
+            const visibleInsideList = doorText.insideList.filter(
+              (item) => !hasPlaceholder(item)
+            );
             return (
               <div
                 key={door.id}
@@ -170,7 +187,11 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
                     onMouseLeave={() => handlePeek(door.id, false)}
                     onFocus={() => handlePeek(door.id, true)}
                     onBlur={() => handlePeek(door.id, false)}
-                    aria-label={`Open ${door.label} door. Inside: ${door.insideList.join(', ')}`}
+                    aria-label={`${doorText.label}${
+                      visibleInsideList.length > 0
+                        ? `. ${visibleInsideList.join(', ')}`
+                        : ''
+                    }`}
                     className="group relative block w-full cursor-pointer rounded-t-[130px] rounded-b-lg border-4 border-[#CBD5E1] bg-[#0F172A] p-2 shadow-md transition-shadow hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8] dark:border-[#334155] dark:bg-[#05080F] dark:focus-visible:outline-[#4F83FF]"
                   >
                     {/* Interior Alcove (revealed as door swings open) */}
@@ -185,15 +206,17 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
 
                       <div className="relative z-0 space-y-2 pb-2 pl-6">
                         <p className="font-mono-tabular text-[11px] font-medium text-[#93C5FD]">
-                          Inside {door.label}
+                          {t.doors.insidePrefix} {doorText.label}
                         </p>
-                        <ul className="space-y-1.5 text-xs font-medium text-[#F1F4F9]">
-                          {door.insideList.map((item) => (
-                            <li key={item} className="leading-snug">
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
+                        {visibleInsideList.length > 0 && (
+                          <ul className="space-y-1.5 text-xs font-medium text-[#F1F4F9]">
+                            {visibleInsideList.map((item) => (
+                              <li key={item} className="leading-snug">
+                                {item}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
 
                       {/* 3D Hinged Door Leaf */}
@@ -216,7 +239,7 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
                             {door.plateNumber}
                           </span>
                           <span className="font-display block text-sm font-bold tracking-tight text-[#12161F]">
-                            {door.label}
+                            {doorText.label}
                           </span>
                         </div>
 
@@ -239,7 +262,7 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
 
                         {/* Threshold step detail */}
                         <div className="relative z-10 font-mono-tabular text-[11px] font-medium text-white/80">
-                          Click to enter
+                          {t.doors.clickToEnter}
                         </div>
                       </div>
                     </div>
@@ -248,7 +271,7 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
 
                 {/* Below-door quiet summary */}
                 <p className="mt-4 max-w-[240px] text-center text-xs leading-relaxed text-[#556070] dark:text-[#94A3B8]">
-                  {door.summary}
+                  {doorText.summary}
                 </p>
               </div>
             );

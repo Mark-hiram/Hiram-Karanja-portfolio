@@ -2,7 +2,10 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import { GALLERY_ITEMS } from '../data/portfolioData';
+import { useSectionEntrance } from '../hooks/useSectionEntrance';
+import { hasPlaceholder, validText } from '../utils/placeholders';
 import { GalleryPlate } from './GalleryPlate';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,14 +19,27 @@ export function GallerySection({
   selectedIndex,
   onSelectIndex,
 }: GallerySectionProps) {
+  const { t } = useLanguage();
+  const visibleGalleryItems = GALLERY_ITEMS.filter((item) => {
+    const gText = t.gallery.items[item.id];
+    const title = gText?.title ?? item.title;
+    if (hasPlaceholder(title)) return false;
+    if (item.kind === 'photo' && (!item.image || hasPlaceholder(item.image))) {
+      return false;
+    }
+    return true;
+  });
+
   const sectionRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  useSectionEntrance(sectionRef, containerRef);
 
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !sectionRef.current) return;
+    if (prefersReduced || !sectionRef.current || visibleGalleryItems.length === 0) return;
 
     const ctx = gsap.context(() => {
       gsap.from('.gallery-tile', {
@@ -41,31 +57,40 @@ export function GallerySection({
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [visibleGalleryItems.length]);
 
   // Keyboard navigation inside Lightbox
   useEffect(() => {
-    if (selectedIndex === null) return;
+    if (selectedIndex === null || visibleGalleryItems.length === 0) return;
     closeBtnRef.current?.focus();
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onSelectIndex(null);
       } else if (e.key === 'ArrowRight') {
-        onSelectIndex((selectedIndex + 1) % GALLERY_ITEMS.length);
+        onSelectIndex((selectedIndex + 1) % visibleGalleryItems.length);
       } else if (e.key === 'ArrowLeft') {
         onSelectIndex(
-          (selectedIndex - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length
+          (selectedIndex - 1 + visibleGalleryItems.length) %
+            visibleGalleryItems.length
         );
       }
     };
 
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [selectedIndex, onSelectIndex]);
+  }, [selectedIndex, onSelectIndex, visibleGalleryItems.length]);
+
+  if (visibleGalleryItems.length === 0) return null;
 
   const activeItem =
-    selectedIndex !== null ? GALLERY_ITEMS[selectedIndex] : null;
+    selectedIndex !== null ? visibleGalleryItems[selectedIndex] : null;
+  const activeTranslated =
+    activeItem ? t.gallery.items[activeItem.id] : undefined;
+  const activeDate = activeItem ? validText(activeItem.date) : undefined;
+  const activeCaption = activeItem
+    ? validText(activeTranslated?.caption ?? activeItem.caption)
+    : undefined;
 
   return (
     <section
@@ -73,71 +98,88 @@ export function GallerySection({
       ref={sectionRef}
       className="snap-start scroll-mt-16 border-b border-[#D4DBE4] bg-[#F7F8FA] py-16 sm:py-24 dark:border-[#263042] dark:bg-[#0B0E14]"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div ref={containerRef} className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="font-mono-tabular text-xs font-medium text-[#1D4ED8] dark:text-[#4F83FF]">
-              Visual Archive
+              {t.gallery.eyebrow}
             </p>
             <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-4xl dark:text-[#F1F4F9]">
-              Snapshots &amp; geometric plates
+              {t.gallery.heading}
             </h2>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[#556070] dark:text-[#94A3B8]">
-            Click any frame to open the full-resolution lightbox view.
+            {t.gallery.subtitle}
           </p>
         </div>
 
-        {/* Photo Grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {GALLERY_ITEMS.map((item, idx) => (
-            <figure
-              key={item.id}
-              className="gallery-tile group overflow-hidden rounded-2xl border border-[#D4DBE4] bg-white transition-shadow hover:shadow-md dark:border-[#263042] dark:bg-[#141923]"
-            >
-              <button
-                type="button"
-                onClick={() => onSelectIndex(idx)}
-                aria-label={`Enlarge ${item.title}`}
-                className="relative block w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+        {/* Gallery Grid */}
+        <div
+          className={`grid grid-cols-1 gap-6 ${
+            visibleGalleryItems.length === 4
+              ? 'sm:grid-cols-2'
+              : 'sm:grid-cols-2 lg:grid-cols-3'
+          }`}
+        >
+          {visibleGalleryItems.map((item, idx) => {
+            const gText = t.gallery.items[item.id];
+            const title = gText?.title ?? item.title;
+            const caption = validText(gText?.caption ?? item.caption);
+            const date = validText(item.date);
+
+            return (
+              <figure
+                key={item.id}
+                className="gallery-tile group overflow-hidden rounded-2xl border border-[#D4DBE4] bg-white transition-shadow hover:shadow-md dark:border-[#263042] dark:bg-[#141923]"
               >
-                <div className={`${item.aspect} w-full overflow-hidden bg-[#EEF1F5] dark:bg-[#1B2230]`}>
-                  {item.kind === 'photo' && item.image ? (
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <GalleryPlate variant={item.plateVariant || 'fourier'} />
-                  )}
-                </div>
-
-                {/* Enlarge affordance */}
-                <span
-                  aria-hidden="true"
-                  className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#12161F]/75 text-white opacity-0 backdrop-blur-xs transition-opacity duration-200 group-hover:opacity-100"
+                <button
+                  type="button"
+                  onClick={() => onSelectIndex(idx)}
+                  aria-label={`${t.gallery.enlargeLabel} ${title}`}
+                  className="relative block w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
                 >
-                  <Maximize2 className="h-4 w-4" />
-                </span>
-              </button>
+                  <div className={`${item.aspect} w-full overflow-hidden bg-[#EEF1F5] dark:bg-[#1B2230]`}>
+                    {item.kind === 'photo' && item.image ? (
+                      <img
+                        src={item.image}
+                        alt={title}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <GalleryPlate variant={item.plateVariant || 'fourier'} />
+                    )}
+                  </div>
 
-              <figcaption className="border-t border-[#EEF1F5] px-5 py-4 dark:border-[#263042]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#12161F] dark:text-[#F1F4F9]">
-                    {item.title}
+                  {/* Enlarge affordance */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#12161F]/75 text-white opacity-0 backdrop-blur-xs transition-opacity duration-200 group-hover:opacity-100"
+                  >
+                    <Maximize2 className="h-4 w-4" />
                   </span>
-                  <span className="font-mono-tabular text-xs text-[#556070] dark:text-[#94A3B8]">
-                    {item.date}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#556070] dark:text-[#94A3B8]">
-                  {item.caption}
-                </p>
-              </figcaption>
-            </figure>
-          ))}
+                </button>
+
+                <figcaption className="border-t border-[#EEF1F5] px-5 py-4 dark:border-[#263042]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-[#12161F] dark:text-[#F1F4F9]">
+                      {title}
+                    </span>
+                    {date && (
+                      <span className="font-mono-tabular text-xs text-[#556070] dark:text-[#94A3B8]">
+                        {date}
+                      </span>
+                    )}
+                  </div>
+                  {caption && (
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#556070] dark:text-[#94A3B8]">
+                      {caption}
+                    </p>
+                  )}
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
       </div>
 
@@ -146,7 +188,7 @@ export function GallerySection({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Enlarged view of ${activeItem.title}`}
+          aria-label={activeTranslated?.title ?? activeItem.title}
           onClick={() => onSelectIndex(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E14]/90 p-4 backdrop-blur-sm sm:p-8"
         >
@@ -157,13 +199,14 @@ export function GallerySection({
             {/* Lightbox Header */}
             <div className="flex items-center justify-between border-b border-[#263042] px-5 py-3.5">
               <div className="font-mono-tabular text-xs text-[#94A3B8]">
-                0{selectedIndex + 1} / 0{GALLERY_ITEMS.length} · {activeItem.date}
+                0{selectedIndex + 1} / 0{visibleGalleryItems.length}
+                {activeDate ? ` · ${activeDate}` : ''}
               </div>
               <button
                 ref={closeBtnRef}
                 type="button"
                 onClick={() => onSelectIndex(null)}
-                aria-label="Close enlarged gallery image"
+                aria-label={t.gallery.closeLabel}
                 className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#263042] bg-[#1B2230] text-[#F1F4F9] transition-colors hover:bg-[#263042] focus-visible:outline-2 focus-visible:outline-[#4F83FF]"
               >
                 <X className="h-5 w-5" />
@@ -175,7 +218,7 @@ export function GallerySection({
               {activeItem.kind === 'photo' && activeItem.image ? (
                 <img
                   src={activeItem.image}
-                  alt={activeItem.title}
+                  alt={activeTranslated?.title ?? activeItem.title}
                   referrerPolicy="no-referrer"
                   className="max-h-[68vh] w-full object-contain"
                 />
@@ -190,11 +233,13 @@ export function GallerySection({
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#263042] px-5 py-4">
               <div>
                 <h3 className="font-display text-lg font-bold">
-                  {activeItem.title}
+                  {activeTranslated?.title ?? activeItem.title}
                 </h3>
-                <p className="mt-0.5 text-sm text-[#94A3B8]">
-                  {activeItem.caption}
-                </p>
+                {activeCaption && (
+                  <p className="mt-0.5 text-sm text-[#94A3B8]">
+                    {activeCaption}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
@@ -202,11 +247,11 @@ export function GallerySection({
                   type="button"
                   onClick={() =>
                     onSelectIndex(
-                      (selectedIndex - 1 + GALLERY_ITEMS.length) %
-                        GALLERY_ITEMS.length
+                      (selectedIndex - 1 + visibleGalleryItems.length) %
+                        visibleGalleryItems.length
                     )
                   }
-                  aria-label="Previous image"
+                  aria-label={t.gallery.prevLabel}
                   className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#263042] bg-[#1B2230] text-[#F1F4F9] transition-colors hover:bg-[#263042] focus-visible:outline-2 focus-visible:outline-[#4F83FF]"
                 >
                   <ChevronLeft className="h-5 w-5" />
@@ -214,9 +259,9 @@ export function GallerySection({
                 <button
                   type="button"
                   onClick={() =>
-                    onSelectIndex((selectedIndex + 1) % GALLERY_ITEMS.length)
+                    onSelectIndex((selectedIndex + 1) % visibleGalleryItems.length)
                   }
-                  aria-label="Next image"
+                  aria-label={t.gallery.nextLabel}
                   className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-[#263042] bg-[#1B2230] text-[#F1F4F9] transition-colors hover:bg-[#263042] focus-visible:outline-2 focus-visible:outline-[#4F83FF]"
                 >
                   <ChevronRight className="h-5 w-5" />

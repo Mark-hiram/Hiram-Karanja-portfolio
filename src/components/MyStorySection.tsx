@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useLanguage } from '../context/LanguageContext';
 import { STORY_ENTRIES } from '../data/portfolioData';
+import { useSectionEntrance } from '../hooks/useSectionEntrance';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function MyStorySection() {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const yearDisplayRef = useRef<HTMLDivElement>(null);
   const entryRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  useSectionEntrance(sectionRef, containerRef);
 
   useEffect(() => {
     const prefersReduced =
@@ -71,13 +76,13 @@ export function MyStorySection() {
       ref={sectionRef}
       className="bg-math-grid snap-start scroll-mt-16 border-b border-[#D4DBE4] py-16 sm:py-24 dark:border-[#263042]"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div ref={containerRef} className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-14 max-w-2xl">
           <p className="font-mono-tabular text-xs font-medium text-[#1D4ED8] dark:text-[#4F83FF]">
-            My Story
+            {t.story.eyebrow}
           </p>
           <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-5xl dark:text-[#F1F4F9]">
-            Let&apos;s go back in time
+            {t.story.heading}
           </h2>
         </div>
 
@@ -86,7 +91,7 @@ export function MyStorySection() {
           <div className="lg:col-span-5">
             <div className="sticky top-24 rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#141923]">
               <div className="font-mono-tabular text-xs text-[#556070] dark:text-[#94A3B8]">
-                Active Timeline Marker · 0{activeIndex + 1} / 0{STORY_ENTRIES.length}
+                {t.story.activeMarker} · 0{activeIndex + 1} / 0{STORY_ENTRIES.length}
               </div>
 
               <div
@@ -99,7 +104,7 @@ export function MyStorySection() {
 
               <div className="mt-4 border-t border-[#EEF1F5] pt-4 text-sm text-[#556070] dark:border-[#263042] dark:text-[#94A3B8]">
                 <span className="font-semibold text-[#12161F] dark:text-[#F1F4F9]">
-                  {activeEntry.type}:
+                  {t.story.types[activeEntry.type]}:
                 </span>{' '}
                 {activeEntry.organisation}
               </div>
@@ -134,6 +139,11 @@ export function MyStorySection() {
           <div className="space-y-8 lg:col-span-7">
             {STORY_ENTRIES.map((entry, idx) => {
               const isActive = idx === activeIndex;
+              const sText = t.story.entries[entry.id];
+              const title = sText?.title ?? entry.title;
+              const summary = sText?.summary ?? entry.summary;
+              const highlights = sText?.highlights ?? entry.highlights;
+
               return (
                 <article
                   key={entry.id}
@@ -151,24 +161,24 @@ export function MyStorySection() {
                       {entry.year}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>{entry.type}</span>
+                    <span>{t.story.types[entry.type]}</span>
                     <span aria-hidden="true">·</span>
                     <span>{entry.location}</span>
                   </div>
 
                   <h3 className="font-display mt-3 text-xl font-bold text-[#12161F] sm:text-2xl dark:text-[#F1F4F9]">
-                    {entry.title}
+                    {title}
                   </h3>
                   <p className="mt-1 text-sm font-medium text-[#556070] dark:text-[#94A3B8]">
                     {entry.organisation}
                   </p>
 
                   <p className="mt-4 text-sm leading-relaxed text-[#556070] sm:text-base dark:text-[#94A3B8]">
-                    {entry.summary}
+                    {summary}
                   </p>
 
                   <ul className="mt-5 space-y-2 border-t border-[#EEF1F5] pt-4 text-sm text-[#12161F] dark:border-[#263042] dark:text-[#F1F4F9]">
-                    {entry.highlights.map((item) => (
+                    {highlights.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <span
                           aria-hidden="true"

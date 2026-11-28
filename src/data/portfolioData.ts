@@ -1,3 +1,5 @@
+import { hasPlaceholder } from '../utils/placeholders';
+
 export type DoorId = 'projects' | 'skills' | 'gallery' | 'certificates';
 
 export interface ProjectItem {
@@ -7,11 +9,13 @@ export interface ProjectItem {
   year: string;
   description: string;
   tools: string[];
-  device: 'laptop' | 'phone';
-  image: string;
-  imageAlt: string;
-  liveUrlLabel: string;
-  repoUrlLabel: string;
+  device?: 'laptop' | 'phone';
+  image?: string;
+  imageAlt?: string;
+  liveUrl?: string;
+  liveUrlLabel?: string;
+  repoUrl?: string;
+  repoUrlLabel?: string;
 }
 
 export interface DoorConfig {
@@ -34,8 +38,8 @@ export interface SkillGroup {
 export interface GalleryItem {
   id: string;
   title: string;
-  caption: string;
-  date: string;
+  caption?: string;
+  date?: string;
   kind: 'photo' | 'plate';
   image?: string;
   plateVariant?: 'fourier' | 'voronoi' | 'topology' | 'lattice';
@@ -64,22 +68,27 @@ export interface CertificateItem {
   attachmentUrl?: string;
   attachmentName?: string;
   attachmentType?: 'image' | 'pdf';
-  isCustom?: boolean;
 }
 
 export const PROFILE = {
   name: 'Hiram Karanja Wangari',
+  monogram: 'HK',
+  heroImage: '/assets/aistudio/graduation_photo_96ec7e3b.jpeg',
   discipline: 'BSc Mathematics & Computer Science Graduate',
   university: 'Meru University of Science and Technology',
-  graduationYear: '2023',
+  graduationYear: '2024',
   email: 'wangarihiramkaranja@gmail.com',
   phone: '0115868897',
   location: 'Nyeri, Kenya',
   availability: '[AVAILABILITY STATUS]',
-  cvPdfUrl: '/assets/aistudio/my_final_updated_cv_a15c3185.pdf',
-  heroImage: '/src/assets/images/hero_graduate_portrait_1795893969649.jpg',
   flipRoles: ['Software Developer', 'Data Analyst', 'Maths Tutor'] as const,
 };
+
+export const PROJECTS: ProjectItem[] = [];
+
+export const HAS_REAL_PROJECTS = PROJECTS.some(
+  (project) => !hasPlaceholder(project.title) && !hasPlaceholder(project.description)
+);
 
 export const DOORS: DoorConfig[] = [
   {
@@ -89,11 +98,7 @@ export const DOORS: DoorConfig[] = [
     doorBg: 'bg-[#1E3A8A] dark:bg-[#1E3A8A]',
     doorAccent: 'border-[#93C5FD]/40',
     summary: 'Software builds, machine learning explorations, and quantitative case studies.',
-    insideList: [
-      '[PROJECT 1 NAME]',
-      '[PROJECT 2 NAME]',
-      '[PROJECT 3 NAME]',
-    ],
+    insideList: [],
   },
   {
     id: 'skills',
@@ -114,11 +119,9 @@ export const DOORS: DoorConfig[] = [
     plateNumber: '03',
     doorBg: 'bg-[#881337] dark:bg-[#7F1D3A]',
     doorAccent: 'border-[#FDA4AF]/40',
-    summary: 'Photography, visual plates, and graphical design highlights.',
+    summary: 'Mathematical visual studies and geometric graph plates.',
     insideList: [
-      '[CAMPUS & FIELD SNAPSHOTS]',
       'Geometric Graph Plates',
-      '[DESIGN & PHOTOGRAPHY STILLS]',
     ],
   },
   {
@@ -127,57 +130,12 @@ export const DOORS: DoorConfig[] = [
     plateNumber: '04',
     doorBg: 'bg-[#312E81] dark:bg-[#2E2B7A]',
     doorAccent: 'border-[#A5B4FC]/40',
-    summary: 'BSc degree, ALX Africa programs, Cisco Networking Academy credentials, and academic awards.',
+    summary: 'BSc degree, ALX Africa programs, Cisco Networking Academy, JKF & hospital recommendation, and academic awards.',
     insideList: [
-      'BSc Mathematics & CS (Second Class)',
-      'ALX Graphic Design & Foundations',
-      '4x Cisco Networking Academy',
+      'BSc Mathematics & CS (Second Class Lower)',
+      'ALX, JKF & 4x Cisco Credentials',
+      'ICT Recommendation, Packages & KCSE',
     ],
-  },
-];
-
-export const PROJECTS: ProjectItem[] = [
-  {
-    id: 'project-1',
-    title: '[PROJECT 1 NAME]',
-    category: '[SOFTWARE DEVELOPMENT · CODING]',
-    year: '[YEAR]',
-    description:
-      '[Describe your software engineering or IoT project, the problem solved, and your implementation approach.]',
-    tools: ['Visual Studio Code', 'GitHub', 'XAMPP', '[TOOL 4]'],
-    device: 'laptop',
-    image: '/src/assets/images/project_software_ui_1795893970638.jpg',
-    imageAlt: 'Laptop interface preview for [PROJECT 1 NAME]',
-    liveUrlLabel: '[LIVE DEMO LINK]',
-    repoUrlLabel: '[SOURCE REPOSITORY]',
-  },
-  {
-    id: 'project-2',
-    title: '[PROJECT 2 NAME]',
-    category: '[MATHEMATICS · SYSTEM DESIGN]',
-    year: '[YEAR]',
-    description:
-      '[Describe how this project applies mathematical problem-solving, tutoring workflows, or interactive graphical design.]',
-    tools: ['[TOOL 1]', 'Canva', 'Adobe Photoshop', '[TOOL 4]'],
-    device: 'phone',
-    image: '/src/assets/images/project_mobile_math_1795893971291.jpg',
-    imageAlt: 'Mobile interface preview for [PROJECT 2 NAME]',
-    liveUrlLabel: '[LIVE DEMO LINK]',
-    repoUrlLabel: '[SOURCE REPOSITORY]',
-  },
-  {
-    id: 'project-3',
-    title: '[PROJECT 3 NAME]',
-    category: '[DATA ANALYSIS · MACHINE LEARNING]',
-    year: '[YEAR]',
-    description:
-      '[Summarize your data collection, machine learning model, or statistical analysis workflow and key findings.]',
-    tools: ['Machine Learning', 'Data Analysis', 'ADS Software', '[TOOL 4]'],
-    device: 'laptop',
-    image: '/src/assets/images/project_data_analytics_1795893971246.jpg',
-    imageAlt: 'Laptop dashboard preview for [PROJECT 3 NAME]',
-    liveUrlLabel: '[LIVE DEMO LINK]',
-    repoUrlLabel: '[SOURCE REPOSITORY]',
   },
 ];
 
@@ -219,24 +177,6 @@ export const SKILL_GROUPS: SkillGroup[] = [
 
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
-    id: 'gal-1',
-    title: '[PHOTO 1 TITLE]',
-    caption: '[CAPTION 1 — Campus / Field Location]',
-    date: '[DATE / YEAR]',
-    kind: 'photo',
-    image: '/src/assets/images/gallery_campus_arch_1795893971966.jpg',
-    aspect: 'aspect-[4/3]',
-  },
-  {
-    id: 'gal-2',
-    title: '[PHOTO 2 TITLE]',
-    caption: '[CAPTION 2 — Study & Coding Desk]',
-    date: '[DATE / YEAR]',
-    kind: 'photo',
-    image: '/src/assets/images/gallery_study_desk_1795893972400.jpg',
-    aspect: 'aspect-[4/3]',
-  },
-  {
     id: 'gal-3',
     title: 'Harmonic Decomposition Study',
     caption: '[CAPTION 3 — Visual study of Fourier partial sums & phase symmetry]',
@@ -277,15 +217,15 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 export const STORY_ENTRIES: StoryEntry[] = [
   {
     id: 'story-education',
-    year: '2020 – 2023',
+    year: '2020 – 2024',
     type: 'Education',
     title: 'BSc in Mathematics and Computer Science',
     organisation: 'Meru University of Science and Technology',
     location: 'Meru, Kenya',
     summary:
-      'Started 5 November 2020 and graduated 4 October 2023 (Achieved Second Class), building a strong foundation in mathematics, coding, machine learning, and telecommunication & information systems.',
+      'Started 5 November 2020 and graduated 4 October 2024 (Second Class Honours, Lower Division), building a strong foundation in mathematics, coding, machine learning, and telecommunication & information systems.',
     highlights: [
-      'Bachelor of Science in Mathematics and Computer Science',
+      'Bachelor of Science in Mathematics and Computer Science (Cert. No. 6671)',
       'Foundation in telecommunication, information systems, IoT, and machine learning',
     ],
   },
@@ -352,9 +292,12 @@ export const CERTIFICATES: CertificateItem[] = [
     id: 'cert-degree',
     title: 'Bachelor of Science in Mathematics and Computer Science',
     issuer: 'Meru University of Science and Technology',
-    year: '11/2020 – 10/2024',
-    credentialId: 'Achieved Second Class',
+    year: '4 Oct 2024',
+    credentialId: 'Second Class Honours (Lower Division) · Cert No. 6671',
     focus: 'Mathematics, Computer Science, Telecommunication & Information Systems',
+    attachmentUrl: '/assets/aistudio/my_degree_certificate__0fa0f094.pdf',
+    attachmentName: 'BSc Degree Certificate',
+    attachmentType: 'pdf',
   },
   {
     id: 'cert-alx-gd',
@@ -364,7 +307,7 @@ export const CERTIFICATES: CertificateItem[] = [
     credentialId: 'ID: 198c4f17-6ac0-4f3e-a0e9-0529de1f7e6b',
     focus: 'Graduated from the ALX Graphic Design program meeting all course and assessment requirements',
     verifyUrl: 'https://ehub.alxafrica.com/ob3/verify-certificate/198c4f17-6ac0-4f3e-a0e9-0529de1f7e6b',
-    attachmentUrl: '/assets/aistudio/MY_ICT_CERTIFICATES_b4023bc9.pdf#page=1',
+    attachmentUrl: '/assets/aistudio/graphics_design_certificate__64902e8a.pdf',
     attachmentName: 'ALX Graphic Design Certificate',
     attachmentType: 'pdf',
   },
@@ -376,8 +319,30 @@ export const CERTIFICATES: CertificateItem[] = [
     credentialId: 'ID: 2FhZYprx7P',
     focus: 'Professional Development Skills for the Digital Age',
     verifyUrl: 'https://savanna.alxafrica.com/certificates/2FhZYprx7P',
-    attachmentUrl: '/assets/aistudio/MY_ICT_CERTIFICATES_b4023bc9.pdf#page=2',
+    attachmentUrl: '/assets/aistudio/ALX_foundations_certificate___1__compressed_e7624da5.pdf',
     attachmentName: 'ALX Professional Foundations Certificate',
+    attachmentType: 'pdf',
+  },
+  {
+    id: 'cert-jkf',
+    title: 'Certificate of Participation — Elimu Scholarship Selection',
+    issuer: 'The Jomo Kenyatta Foundation & Ministry of Education',
+    year: '13 Jan 2026',
+    credentialId: 'Nyeri DCC Boardroom · Supported by GPE & The World Bank',
+    focus: 'Participated in the Elimu Scholarship Program Selection Process',
+    attachmentUrl: '/assets/aistudio/jkf_certificate__fea9962e.pdf',
+    attachmentName: 'JKF Certificate of Participation',
+    attachmentType: 'pdf',
+  },
+  {
+    id: 'cert-rec-nyeri',
+    title: 'ICT Attachment Recommendation Letter',
+    issuer: 'Nyeri County Referral Hospital (Dept. of Health Services)',
+    year: '16 Aug 2023',
+    credentialId: 'Ref: PGH/NYI/ADM/1/55/VOL.V/(103)',
+    focus: 'Commendation for computer repair, network admin, HMIS support, CCTV & intercom installation (15 May – 7 Jul 2023)',
+    attachmentUrl: '/assets/aistudio/my_recommendation_letter__3a753269.pdf',
+    attachmentName: 'Hospital ICT Recommendation Letter',
     attachmentType: 'pdf',
   },
   {
@@ -426,19 +391,25 @@ export const CERTIFICATES: CertificateItem[] = [
   },
   {
     id: 'cert-packages',
-    title: 'Computer Packages',
-    issuer: '[ISSUING INSTITUTION]',
-    year: '10/2019 – 11/2019',
-    credentialId: 'Achieved Credit',
-    focus: 'MS Office Suite, Desktop Publishing & Windows Environment',
+    title: 'ICT & Computer Packages Certificate',
+    issuer: 'Muguru Boys High School (Kangema)',
+    year: '28 Nov 2019',
+    credentialId: 'Adm No: 3407 · Distinctions (MS Word & Publisher), Credit Pass (Windows, Excel, Access, PowerPoint, Internet)',
+    focus: 'Introduction to Computers, MS Office Suite, Desktop Publishing & 24 WPM Typing',
+    attachmentUrl: '/assets/aistudio/computer_packages_certificate_25e5092c.pdf',
+    attachmentName: 'Computer Packages Certificate',
+    attachmentType: 'pdf',
   },
   {
     id: 'cert-kcse',
     title: 'Kenya Certificate of Secondary Education (K.C.S.E)',
-    issuer: '[SECONDARY SCHOOL NAME]',
-    year: '02/2016 – 11/2019',
-    credentialId: 'Achieved C+',
-    focus: 'Secondary Education Qualification',
+    issuer: 'Kenya National Examinations Council · Muguru Secondary School',
+    year: '2019',
+    credentialId: 'Mean Grade C+ (Plus) · Computer Studies B+, Maths B- · KCSE/19 3903533',
+    focus: 'Eight subjects examined including Computer Studies (B+), Mathematics (B-), Geography (B-), CRE (B-), English & Kiswahili (C+)',
+    attachmentUrl: '/assets/aistudio/my_kcse_certificate_2e6000c3.pdf',
+    attachmentName: 'KCSE Certificate',
+    attachmentType: 'pdf',
   },
   {
     id: 'cert-kcpe',
