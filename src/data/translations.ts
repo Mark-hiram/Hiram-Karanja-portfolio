@@ -311,8 +311,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         },
         gallery: {
           label: 'Gallery',
-          summary: 'Mathematical visual studies and geometric graph plates.',
-          insideList: ['Geometric Graph Plates'],
+          summary: 'Studio portraits and outdoor photography.',
+          insideList: ['Studio & Outdoor Photography'],
         },
         certificates: {
           label: 'Certificates',
@@ -400,8 +400,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
     },
     gallery: {
       eyebrow: 'Visual Archive',
-      heading: 'Geometric plates',
-      subtitle: 'Click any frame to open the full-resolution lightbox view.',
+      heading: 'Photography',
+      subtitle: 'Click any photo to open the full-resolution lightbox view.',
       enlargeLabel: 'Enlarge',
       closeLabel: 'Close enlarged gallery image',
       prevLabel: 'Previous image',
@@ -620,8 +620,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         },
         gallery: {
           label: 'Picha',
-          summary: 'Michoro ya kijiometri na tafiti za kihisabati.',
-          insideList: ['Michoro ya Kijiometri ya Grafu'],
+          summary: 'Picha za studio na picha za nje.',
+          insideList: ['Picha za Studio na Nje'],
         },
         certificates: {
           label: 'Vyeti',
@@ -760,29 +760,45 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       },
     },
     gallery: {
-      eyebrow: 'Kumbukumbu za Michoro',
-      heading: 'Michoro ya kijiometri',
-      subtitle: 'Bofya mchoro wowote kuufungua katika mwonekano mkubwa.',
+      eyebrow: 'Kumbukumbu za Picha',
+      heading: 'Picha',
+      subtitle: 'Bofya picha yoyote kuifungua katika mwonekano mkubwa.',
       enlargeLabel: 'Kuza picha',
       closeLabel: 'Funga picha iliyokuzwa',
       prevLabel: 'Picha iliyotangulia',
       nextLabel: 'Picha inayofuata',
       items: {
-        'gal-3': {
-          title: 'Utafiti wa Mawimbi ya Fourier',
-          caption: '[CAPTION 3 — Utafiti wa picha wa mawimbi ya Fourier na ulinganifu]',
+        'gal-photo-1': {
+          title: 'Picha ya Studio — Mandhari ya Bluu',
+          caption: '',
         },
-        'gal-4': {
-          title: 'Mchoro wa Voronoi Tessellation',
-          caption: '[CAPTION 4 — Mchoro wa mgawanyo wa nafasi kijiometri]',
+        'gal-photo-2': {
+          title: 'Picha ya Studio — Mtazamo wa Moja kwa Moja',
+          caption: '',
         },
-        'gal-5': {
-          title: 'Topolojia ya Sehemu ya Vekta',
-          caption: '[CAPTION 5 — Mwelekeo wa mistari ya msawazo]',
+        'gal-photo-3': {
+          title: 'Picha ya Studio — Mwanga wa Dirisha',
+          caption: '',
         },
-        'gal-6': {
-          title: 'Mtandao wa Grafu ya Adjacency',
-          caption: '[CAPTION 6 — Mchoro wa mtandao wa kijumla]',
+        'gal-photo-4': {
+          title: 'Vazi Rasmi — Koti la Bluu',
+          caption: '',
+        },
+        'gal-photo-5': {
+          title: 'Katika Hazina ya Kitaifa na Ukaguzi wa Ndani',
+          caption: '',
+        },
+        'gal-photo-6': {
+          title: 'Nje Juu ya Paa — Mavazi ya Kawaida',
+          caption: '',
+        },
+        'gal-photo-7': {
+          title: 'Nje Juu ya Paa — Kwenye Simu',
+          caption: '',
+        },
+        'gal-photo-8': {
+          title: 'Nje Juu ya Paa — Picha',
+          caption: '',
         },
       },
     },
