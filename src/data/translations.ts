@@ -10,10 +10,12 @@ export interface TranslationContent {
     skills: string;
     gallery: string;
     myStory: string;
+    whyBookMe: string;
     contact: string;
     langSwitchLabel: string;
     openMenu: string;
     closeMenu: string;
+    bookMe: string;
   };
   pullCord: {
     toLight: string;
@@ -27,6 +29,7 @@ export interface TranslationContent {
     bio: string;
     startProject: string;
     seeWork: string;
+    bookMe: string;
     portraitAlt: string;
   };
   doors: {
@@ -50,15 +53,33 @@ export interface TranslationContent {
     eyebrow: string;
     heading: string;
     subtitle: string;
+    pageHeading: string;
+    pageIntro: string;
+    emptyNotice: string;
+    allCategories: string;
+    filterLabel: string;
+    noCategoryMatches: string;
     toolsLabel: string;
+    roleLabel: string;
+    problemLabel: string;
+    whatIDidLabel: string;
+    resultLabel: string;
+    viewDetails: string;
+    closeDetails: string;
+    liveDemoLabel: string;
+    codeLabel: string;
     items: Record<
       string,
       {
-        title: string;
-        category: string;
-        description: string;
-        liveUrlLabel: string;
-        repoUrlLabel: string;
+        title?: string;
+        category?: string;
+        description?: string;
+        role?: string;
+        problem?: string;
+        whatIDid?: string;
+        result?: string;
+        liveUrlLabel?: string;
+        repoUrlLabel?: string;
       }
     >;
   };
@@ -131,9 +152,12 @@ export interface TranslationContent {
     emailPrefix: string;
     copyEmail: string;
     copied: string;
+    bookMe: string;
     availabilityLabel: string;
     academicLabel: string;
     locationLabel: string;
+    socialLabel: string;
+    socialAriaLabel: (name: string) => string;
     footerLinks: {
       home: string;
       doors: string;
@@ -141,6 +165,88 @@ export interface TranslationContent {
       skills: string;
       gallery: string;
       myStory: string;
+      whyBookMe: string;
+    };
+  };
+  whyBookMe: {
+    heading: string;
+    intro: string;
+    reasons: { title: string; description: string }[];
+    closingText: string;
+    bookMe: string;
+  };
+  booking: {
+    title: string;
+    subtitle: string;
+    closeLabel: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    serviceLabel: string;
+    servicePlaceholder: string;
+    services: {
+      'computer-repair': string;
+      'cctv-installation': string;
+      'network-setup': string;
+      'graphic-design': string;
+      other: string;
+    };
+    dateLabel: string;
+    locationLabel: string;
+    locationPlaceholder: string;
+    detailsLabel: string;
+    detailsPlaceholder: string;
+    submitBtn: string;
+    whatsappNotice: string;
+    openWhatsappAgain: string;
+    errors: {
+      nameRequired: string;
+      serviceRequired: string;
+      dateRequired: string;
+      pastDate: string;
+      locationRequired: string;
+      detailsRequired: string;
+    };
+    waMessage: {
+      intro: string;
+      name: string;
+      service: string;
+      date: string;
+      location: string;
+      details: string;
+    };
+  };
+  feedback: {
+    eyebrow: string;
+    heading: string;
+    subtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    serviceLabel: string;
+    servicePlaceholder: string;
+    ratingLabel: string;
+    starLabel: (star: number) => string;
+    commentLabel: string;
+    commentPlaceholder: string;
+    publishLabel: string;
+    submitBtn: string;
+    whatsappNotice: string;
+    openWhatsappAgain: string;
+    approvedHeading: string;
+    errors: {
+      nameRequired: string;
+      serviceRequired: string;
+      ratingRequired: string;
+      commentRequired: string;
+    };
+    waMessage: {
+      intro: string;
+      name: string;
+      service: string;
+      rating: string;
+      comment: string;
+      permission: string;
+      permissionYes: string;
+      permissionNo: string;
     };
   };
   backToTop: string;
@@ -155,10 +261,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       skills: 'Skills',
       gallery: 'Gallery',
       myStory: 'My Story',
+      whyBookMe: 'Why Book Me',
       contact: 'Contact',
       langSwitchLabel: 'Switch language',
       openMenu: 'Open navigation menu',
       closeMenu: 'Close navigation menu',
+      bookMe: 'Book me',
     },
     pullCord: {
       toLight: 'Pull cord to switch to light mode',
@@ -172,6 +280,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       bio: 'BSc Mathematics and Computer Science graduate with a foundation in telecommunication and information systems, experienced in machine learning, graphical design, IoT systems, coding, and ICT support.',
       startProject: 'Start a project',
       seeWork: 'See my work',
+      bookMe: 'Book me',
       portraitAlt: 'Graduation portrait of Hiram Karanja Wangari',
     },
     doors: {
@@ -219,10 +328,25 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
     },
     projects: {
       eyebrow: 'Selected Work',
-      heading: 'Projects built from theory to execution',
+      heading: 'My Projects',
       subtitle:
-        'Scroll to stack through software engineering, mathematical tooling, and data analysis builds.',
+        'Practical work where I use technology and problem solving to meet real needs.',
+      pageHeading: 'My Projects',
+      pageIntro:
+        'Practical work where I use technology and problem solving to meet real needs.',
+      emptyNotice: 'Projects coming soon',
+      allCategories: 'All',
+      filterLabel: 'Filter projects by category',
+      noCategoryMatches: 'No projects in this category yet.',
       toolsLabel: 'Tools & Stack',
+      roleLabel: 'Role',
+      problemLabel: 'Problem',
+      whatIDidLabel: 'What I did',
+      resultLabel: 'Result',
+      viewDetails: 'View problem, work & result',
+      closeDetails: 'Close project details',
+      liveDemoLabel: 'Live demo',
+      codeLabel: 'Code',
       items: {},
     },
     skills: {
@@ -302,9 +426,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       emailPrefix: 'Email',
       copyEmail: 'Copy email',
       copied: 'Copied',
+      bookMe: 'Book me',
       availabilityLabel: 'Availability Status',
       academicLabel: 'Academic Background',
       locationLabel: 'Location',
+      socialLabel: 'Social Media',
+      socialAriaLabel: (name) => `${name} profile (opens in a new tab)`,
       footerLinks: {
         home: 'Home',
         doors: 'Doors',
@@ -312,6 +439,125 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         skills: 'Skills',
         gallery: 'Gallery',
         myStory: 'My Story',
+        whyBookMe: 'Why Book Me',
+      },
+    },
+    whyBookMe: {
+      heading: 'Why book me?',
+      intro: "Tech problems are stressful. Fixing them shouldn't be.",
+      reasons: [
+        {
+          title: 'I listen first.',
+          description:
+            'You explain the problem in your own words, and I find out what you need before suggesting anything.',
+        },
+        {
+          title: 'Plain language.',
+          description:
+            "You'll understand what went wrong and what I'm doing about it, without confusing jargon.",
+        },
+        {
+          title: 'Price before work.',
+          description:
+            'We agree on the cost before I start, so there are no surprises.',
+        },
+        {
+          title: 'I fix the cause.',
+          description:
+            'I look for why it happened, to reduce the chance of it coming back.',
+        },
+        {
+          title: 'Your privacy matters.',
+          description:
+            'Your files, photos and passwords are yours. I only access what the job requires.',
+        },
+        {
+          title: 'Honest advice.',
+          description:
+            "If something isn't worth repairing, or is beyond my skills, I'll tell you.",
+        },
+        {
+          title: 'You leave knowing more.',
+          description:
+            "I'll share simple tips to keep your equipment working well.",
+        },
+      ],
+      closingText: "Ready? Tell me what's wrong, and let's solve it.",
+      bookMe: 'Book me',
+    },
+    booking: {
+      title: 'Book a service',
+      subtitle: 'Fill in the details below and continue in WhatsApp to send your request.',
+      closeLabel: 'Close booking form',
+      nameLabel: 'Your name *',
+      namePlaceholder: 'Enter your full name',
+      serviceLabel: 'Service needed *',
+      servicePlaceholder: 'Select a service',
+      services: {
+        'computer-repair': 'Computer repair',
+        'cctv-installation': 'CCTV installation',
+        'network-setup': 'Network setup',
+        'graphic-design': 'Graphic design',
+        other: 'Other',
+      },
+      dateLabel: 'Preferred date *',
+      locationLabel: 'Location *',
+      locationPlaceholder: 'e.g. Nyeri Town',
+      detailsLabel: 'Short details *',
+      detailsPlaceholder: 'Briefly describe the task, device, or setup needed...',
+      submitBtn: 'Continue to WhatsApp',
+      whatsappNotice: 'Press send in WhatsApp to complete your request.',
+      openWhatsappAgain: 'Open WhatsApp',
+      errors: {
+        nameRequired: 'Please enter your name.',
+        serviceRequired: 'Please select a service.',
+        dateRequired: 'Please choose a preferred date.',
+        pastDate: 'Please select today or a future date.',
+        locationRequired: 'Please enter your location.',
+        detailsRequired: 'Please add short details about your request.',
+      },
+      waMessage: {
+        intro: 'Hello Hiram, I would like to book a service:',
+        name: 'Name',
+        service: 'Service',
+        date: 'Preferred date',
+        location: 'Location',
+        details: 'Details',
+      },
+    },
+    feedback: {
+      eyebrow: 'Client Feedback',
+      heading: 'Share your experience',
+      subtitle:
+        'Worked with me on a repair, installation, network setup, or design? Send your feedback directly via WhatsApp.',
+      nameLabel: 'Your name *',
+      namePlaceholder: 'Enter your name',
+      serviceLabel: 'Service received *',
+      servicePlaceholder: 'Select the service received',
+      ratingLabel: 'Star rating *',
+      starLabel: (star) => `${star} out of 5 stars`,
+      commentLabel: 'Comment *',
+      commentPlaceholder: 'Share how the service went...',
+      publishLabel: 'You may publish my feedback',
+      submitBtn: 'Send feedback via WhatsApp',
+      whatsappNotice: 'Press send in WhatsApp to complete your feedback.',
+      openWhatsappAgain: 'Open WhatsApp',
+      approvedHeading: 'Approved client feedback',
+      errors: {
+        nameRequired: 'Please enter your name.',
+        serviceRequired: 'Please select the service you received.',
+        ratingRequired: 'Please choose a star rating from 1 to 5.',
+        commentRequired: 'Please write a short comment.',
+      },
+      waMessage: {
+        intro: 'Hello Hiram, here is my client feedback:',
+        name: 'Name',
+        service: 'Service received',
+        rating: 'Rating',
+        comment: 'Comment',
+        permission: 'Publish permission',
+        permissionYes: 'Yes — you may publish my feedback',
+        permissionNo: 'No — keep my feedback private',
       },
     },
     backToTop: 'Back to top',
@@ -324,10 +570,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       skills: 'Ujuzi',
       gallery: 'Picha',
       myStory: 'Hadithi Yangu',
+      whyBookMe: 'Kwa Nini Mimi',
       contact: 'Wasiliana',
       langSwitchLabel: 'Badilisha lugha',
       openMenu: 'Fungua menyu ya urambazaji',
       closeMenu: 'Funga menyu ya urambazaji',
+      bookMe: 'Weka miadi',
     },
     pullCord: {
       toLight: 'Vuta kamba kubadili kuwa mwanga',
@@ -341,6 +589,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       bio: 'Mhitimu wa Shahada ya Kwanza ya Hisabati na Sayansi ya Kompyuta mwenye msingi katika mawasiliano ya simu na mifumo ya habari, mwenye uzoefu katika ujifunzaji wa mashine, ubunifu wa picha, mifumo ya IoT, uandishi wa msimbo, na usaidizi wa TEHAMA.',
       startProject: 'Anza mradi',
       seeWork: 'Tazama kazi zangu',
+      bookMe: 'Weka miadi',
       portraitAlt: 'Picha ya mahafali ya Hiram Karanja Wangari',
     },
     doors: {
@@ -388,10 +637,25 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
     },
     projects: {
       eyebrow: 'Kazi Teule',
-      heading: 'Miradi iliyojengwa kutoka nadharia hadi utekelezaji',
+      heading: 'Miradi Yangu',
       subtitle:
-        'Sogeza chini kutazama kadi za miradi ya uhandisi wa programu, zana za hisabati, na uchambuzi wa data.',
+        'Kazi za vitendo ambapo ninatumia teknolojia na utatuzi wa matatizo kukidhi mahitaji halisi.',
+      pageHeading: 'Miradi Yangu',
+      pageIntro:
+        'Kazi za vitendo ambapo ninatumia teknolojia na utatuzi wa matatizo kukidhi mahitaji halisi.',
+      emptyNotice: 'Miradi inakuja hivi karibuni',
+      allCategories: 'Zote',
+      filterLabel: 'Chuja miradi kwa kategoria',
+      noCategoryMatches: 'Hakuna miradi katika kategoria hii bado.',
       toolsLabel: 'Zana na Teknolojia',
+      roleLabel: 'Jukumu',
+      problemLabel: 'Tatizo',
+      whatIDidLabel: 'Nilichofanya',
+      resultLabel: 'Matokeo',
+      viewDetails: 'Tazama tatizo, kazi na matokeo',
+      closeDetails: 'Funga maelezo ya mradi',
+      liveDemoLabel: 'Onyesho la moja kwa moja',
+      codeLabel: 'Msimbo',
       items: {},
     },
     skills: {
@@ -586,9 +850,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       emailPrefix: 'Barua pepe',
       copyEmail: 'Nakili barua pepe',
       copied: 'Imenakiliwa',
+      bookMe: 'Weka miadi',
       availabilityLabel: 'Hali ya Upatikanaji',
       academicLabel: 'Historia ya Masomo',
       locationLabel: 'Mahali',
+      socialLabel: 'Mitandao ya Kijamii',
+      socialAriaLabel: (name) => `Wasifu wa ${name} (hufunguka kwenye kichupo kipya)`,
       footerLinks: {
         home: 'Nyumbani',
         doors: 'Milango',
@@ -596,6 +863,127 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         skills: 'Ujuzi',
         gallery: 'Picha',
         myStory: 'Hadithi Yangu',
+        whyBookMe: 'Kwa Nini Mimi',
+      },
+    },
+    whyBookMe: {
+      heading: 'Kwa nini uweke miadi nami?',
+      intro:
+        'Matatizo ya teknolojia yanaleta msongo wa mawazo. Kuyatatua hakupaswi kuwa hivyo.',
+      reasons: [
+        {
+          title: 'Nasikiliza kwanza.',
+          description:
+            'Unaeleza tatizo kwa maneno yako mwenyewe, nami nafahamu unachohitaji kabla ya kupendekeza chochote.',
+        },
+        {
+          title: 'Lugha rahisi.',
+          description:
+            'Utaelewa kilichoharibika na ninachofanya kukirekebisha, bila maneno magumu ya kitaalamu yanayochanganya.',
+        },
+        {
+          title: 'Bei kabla ya kazi.',
+          description:
+            'Tunakubaliana gharama kabla sijaanza, ili kusiwe na mshangao wowote.',
+        },
+        {
+          title: 'Ninatibu chanzo.',
+          description:
+            'Ninatafuta sababu iliyosababisha tatizo kutokea, ili kupunguza uwezekano wa kurudi tena.',
+        },
+        {
+          title: 'Faragha yako ni muhimu.',
+          description:
+            'Faili zako, picha na nywila ni zako. Ninafikia tu kile ambacho kazi inahitaji.',
+        },
+        {
+          title: 'Ushauri wa uaminifu.',
+          description:
+            'Kama kitu hakifai kurekebishwa, au kiko nje ya ujuzi wangu, nitakuambia ukweli.',
+        },
+        {
+          title: 'Unaondoka ukijua zaidi.',
+          description:
+            'Nitashiriki vidokezo rahisi vya kuweka vifaa vyako vikifanya kazi vizuri.',
+        },
+      ],
+      closingText:
+        'Uko tayari? Niambie tatizo ni nini, na tulitatue pamoja.',
+      bookMe: 'Weka miadi',
+    },
+    booking: {
+      title: 'Weka miadi ya huduma',
+      subtitle: 'Jaza maelezo hapa chini kisha uendelee kwenye WhatsApp kutuma ombi lako.',
+      closeLabel: 'Funga fomu ya miadi',
+      nameLabel: 'Jina lako *',
+      namePlaceholder: 'Andika jina lako kamili',
+      serviceLabel: 'Huduma unayohitaji *',
+      servicePlaceholder: 'Chagua huduma',
+      services: {
+        'computer-repair': 'Ukarabati wa kompyuta',
+        'cctv-installation': 'Ufungaji wa CCTV',
+        'network-setup': 'Usanidi wa mtandao',
+        'graphic-design': 'Ubunifu wa picha',
+        other: 'Nyingine',
+      },
+      dateLabel: 'Tarehe unayopendelea *',
+      locationLabel: 'Mahali *',
+      locationPlaceholder: 'mf. Nyeri Mjini',
+      detailsLabel: 'Maelezo mafupi *',
+      detailsPlaceholder: 'Eleza kwa ufupi kazi, kifaa, au mpangilio unaohitajika...',
+      submitBtn: 'Endelea kwenye WhatsApp',
+      whatsappNotice: 'Bonyeza tuma kwenye WhatsApp kukamilisha ombi lako.',
+      openWhatsappAgain: 'Fungua WhatsApp',
+      errors: {
+        nameRequired: 'Tafadhali andika jina lako.',
+        serviceRequired: 'Tafadhali chagua huduma.',
+        dateRequired: 'Tafadhali chagua tarehe unayopendelea.',
+        pastDate: 'Tafadhali chagua leo au tarehe ya baadaye.',
+        locationRequired: 'Tafadhali andika mahali ulipo.',
+        detailsRequired: 'Tafadhali ongeza maelezo mafupi kuhusu ombi lako.',
+      },
+      waMessage: {
+        intro: 'Habari Hiram, ningependa kuweka miadi ya huduma:',
+        name: 'Jina',
+        service: 'Huduma',
+        date: 'Tarehe inayopendelewa',
+        location: 'Mahali',
+        details: 'Maelezo',
+      },
+    },
+    feedback: {
+      eyebrow: 'Maoni ya Wateja',
+      heading: 'Shiriki uzoefu wako',
+      subtitle:
+        'Je, umepata huduma ya ukarabati, ufungaji wa vifaa, mtandao, au ubunifu? Tuma maoni yako moja kwa moja kupitia WhatsApp.',
+      nameLabel: 'Jina lako *',
+      namePlaceholder: 'Andika jina lako',
+      serviceLabel: 'Huduma uliyopokea *',
+      servicePlaceholder: 'Chagua huduma uliyopokea',
+      ratingLabel: 'Alama ya nyota *',
+      starLabel: (star) => `Nyota ${star} kati ya 5`,
+      commentLabel: 'Maoni *',
+      commentPlaceholder: 'Eleza jinsi huduma ilivyokuwa...',
+      publishLabel: 'Unaweza kuchapisha maoni yangu',
+      submitBtn: 'Tuma maoni kupitia WhatsApp',
+      whatsappNotice: 'Bonyeza tuma kwenye WhatsApp kukamilisha maoni yako.',
+      openWhatsappAgain: 'Fungua WhatsApp',
+      approvedHeading: 'Maoni ya wateja yaliyoidhinishwa',
+      errors: {
+        nameRequired: 'Tafadhali andika jina lako.',
+        serviceRequired: 'Tafadhali chagua huduma uliyopokea.',
+        ratingRequired: 'Tafadhali chagua alama ya nyota 1 hadi 5.',
+        commentRequired: 'Tafadhali andika maoni mafupi.',
+      },
+      waMessage: {
+        intro: 'Habari Hiram, haya hapa maoni yangu ya mteja:',
+        name: 'Jina',
+        service: 'Huduma iliyopokelewa',
+        rating: 'Alama',
+        comment: 'Maoni',
+        permission: 'Ruhusa ya kuchapisha',
+        permissionYes: 'Ndiyo — unaweza kuchapisha maoni yangu',
+        permissionNo: 'Hapana — weka maoni yangu faragha',
       },
     },
     backToTop: 'Rudi juu',

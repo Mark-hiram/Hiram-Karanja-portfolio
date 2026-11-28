@@ -2,13 +2,26 @@ import { hasPlaceholder } from '../utils/placeholders';
 
 export type DoorId = 'projects' | 'skills' | 'gallery' | 'certificates';
 
+export type ProjectIconKey =
+  | 'code'
+  | 'cpu'
+  | 'chart'
+  | 'calculator'
+  | 'smartphone'
+  | 'layers';
+
 export interface ProjectItem {
   id: string;
   title: string;
   category: string;
   year: string;
-  description: string;
+  description?: string;
+  role?: string;
+  problem?: string;
+  whatIDid?: string;
+  result?: string;
   tools: string[];
+  icon?: ProjectIconKey;
   device?: 'laptop' | 'phone';
   image?: string;
   imageAlt?: string;
@@ -70,6 +83,23 @@ export interface CertificateItem {
   attachmentType?: 'image' | 'pdf';
 }
 
+export type BookingServiceKey =
+  | 'computer-repair'
+  | 'cctv-installation'
+  | 'network-setup'
+  | 'graphic-design'
+  | 'other';
+
+export interface ClientFeedbackItem {
+  id: string;
+  name: string;
+  service: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  comment: string;
+  date?: string;
+  approved: boolean;
+}
+
 export const PROFILE = {
   name: 'Hiram Karanja Wangari',
   monogram: 'HK',
@@ -84,10 +114,24 @@ export const PROFILE = {
   flipRoles: ['Software Developer', 'Data Analyst', 'Maths Tutor'] as const,
 };
 
+export interface SocialLinkItem {
+  id: 'github' | 'linkedin' | 'twitter';
+  label: string;
+  url: string;
+}
+
+export const SOCIAL_LINKS: SocialLinkItem[] = [
+  { id: 'github', label: 'GitHub', url: 'https://github.com' },
+  { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com' },
+  { id: 'twitter', label: 'Twitter', url: 'https://twitter.com' },
+];
+
+// Add real projects below using the ProjectItem fields:
+// { id, title, category, year, description, role, problem, whatIDid, result, tools, image, device, icon, liveUrl, repoUrl }
 export const PROJECTS: ProjectItem[] = [];
 
 export const HAS_REAL_PROJECTS = PROJECTS.some(
-  (project) => !hasPlaceholder(project.title) && !hasPlaceholder(project.description)
+  (project) => !hasPlaceholder(project.title) && Boolean(project.title.trim())
 );
 
 export const DOORS: DoorConfig[] = [
@@ -420,3 +464,5 @@ export const CERTIFICATES: CertificateItem[] = [
     focus: 'Primary Education Qualification',
   },
 ];
+
+export const CLIENT_FEEDBACK: ClientFeedbackItem[] = [];

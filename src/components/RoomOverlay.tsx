@@ -1,19 +1,19 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ArrowLeft, ExternalLink, FolderKanban, Image as ImageIcon, Layers } from 'lucide-react';
+import { ArrowLeft, Image as ImageIcon, Layers } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import {
   CertificateItem,
   DOORS,
   DoorId,
   GALLERY_ITEMS,
-  HAS_REAL_PROJECTS,
   PROJECTS,
   SKILL_GROUPS,
 } from '../data/portfolioData';
 import { hasPlaceholder, validText } from '../utils/placeholders';
 import { CertificatesManager } from './CertificatesManager';
 import { GalleryPlate } from './GalleryPlate';
+import { ProjectStackDeck } from './ProjectStackDeck';
 
 interface RoomOverlayProps {
   activeRoom: DoorId | null;
@@ -28,25 +28,55 @@ export function RoomOverlay({
   onSelectGalleryItem,
   certificates,
 }: RoomOverlayProps) {
-  const { t } = useLanguage();
-  const containerRef = useRef<HTMLDivElement>(null);
+  const { lang, setLang, t } = useLanguage();
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const backButtonRef = useRef<HTMLButtonElement>(null);
+  const isClosingRef = useRef(false);
 
   const prefersReducedMotion = () =>
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const handleCloseWithTransition = useCallback(() => {
+    if (isClosingRef.current) return;
+
+    if (prefersReducedMotion() || !contentRef.current) {
+      onClose();
+      return;
+    }
+
+    isClosingRef.current = true;
+    gsap.to(contentRef.current, {
+      opacity: 0,
+      scale: 0.94,
+      duration: 0.26,
+      ease: 'power2.in',
+      onComplete: () => {
+        isClosingRef.current = false;
+        onClose();
+      },
+    });
+  }, [onClose]);
+
   useEffect(() => {
     if (!activeRoom) return;
+    isClosingRef.current = false;
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    if (!prefersReducedMotion() && containerRef.current) {
+    if (!prefersReducedMotion() && contentRef.current) {
       gsap.fromTo(
-        containerRef.current,
+        contentRef.current,
         { opacity: 0, scale: 0.96 },
-        { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out' }
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.35,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        }
       );
     }
 
@@ -54,7 +84,8 @@ export function RoomOverlay({
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        if (document.querySelector('[data-project-detail-modal]')) return;
+        handleCloseWithTransition();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -63,16 +94,13 @@ export function RoomOverlay({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [activeRoom, onClose]);
+  }, [activeRoom, handleCloseWithTransition]);
 
   if (!activeRoom) return null;
 
   const doorMeta = DOORS.find((d) => d.id === activeRoom)!;
   const doorText = t.doors.items[activeRoom];
 
-  const visibleProjects = PROJECTS.filter(
-    (p) => !hasPlaceholder(p.title) && !hasPlaceholder(p.description)
-  );
   const visibleGalleryItems = GALLERY_ITEMS.filter((item) => {
     const gItem = t.gallery.items[item.id];
     const title = gItem?.title ?? item.title;
@@ -85,136 +113,85 @@ export function RoomOverlay({
 
   return (
     <div
+      ref={scrollContainerRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`${doorText.label}`}
+      aria-label={
+        activeRoom === 'projects' ? t.projects.pageHeading : doorText.label
+      }
       className="fixed inset-0 z-50 overflow-y-auto bg-[#F7F8FA] text-[#12161F] dark:bg-[#0B0E14] dark:text-[#F1F4F9]"
     >
-      <div ref={containerRef} className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-        {/* Top Bar with Back to the doors */}
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#D4DBE4] pb-6 dark:border-[#263042]">
-          <button
-            ref={backButtonRef}
-            type="button"
-            onClick={onClose}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D4DBE4] bg-white px-4 py-2 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#141923] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
-          >
-            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            {t.doors.backToDoors}
-          </button>
-
+      <div
+        ref={contentRef}
+        className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 sm:pb-28 sm:pt-10"
+      >
+        {/* Top Bar with Language Switcher & Room Number (leaves space on right for PullCordThemeSwitch) */}
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#D4DBE4] pb-5 pr-14 sm:pr-20 dark:border-[#263042]">
           <div className="font-mono-tabular text-xs text-[#556070] dark:text-[#94A3B8]">
-            {t.doors.roomLabel} {doorMeta.plateNumber} · {doorText.label}
+            {t.doors.roomLabel} {doorMeta.plateNumber} ·{' '}
+            {activeRoom === 'projects' ? t.projects.pageHeading : doorText.label}
+          </div>
+
+          <div
+            role="group"
+            aria-label={t.nav.langSwitchLabel}
+            className="flex items-center rounded-lg border border-[#D4DBE4] bg-[#EEF1F5] p-0.5 shrink-0 dark:border-[#263042] dark:bg-[#141923]"
+          >
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              aria-pressed={lang === 'en'}
+              className={`min-h-[30px] cursor-pointer rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#1D4ED8] ${
+                lang === 'en'
+                  ? 'bg-white text-[#12161F] shadow-xs dark:bg-[#1B2230] dark:text-[#F1F4F9]'
+                  : 'text-[#556070] hover:text-[#12161F] dark:text-[#94A3B8] dark:hover:text-[#F1F4F9]'
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('sw')}
+              aria-pressed={lang === 'sw'}
+              className={`min-h-[30px] cursor-pointer rounded-md px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#1D4ED8] ${
+                lang === 'sw'
+                  ? 'bg-white text-[#12161F] shadow-xs dark:bg-[#1B2230] dark:text-[#F1F4F9]'
+                  : 'text-[#556070] hover:text-[#12161F] dark:text-[#94A3B8] dark:hover:text-[#F1F4F9]'
+              }`}
+            >
+              SW
+            </button>
           </div>
         </div>
 
         {/* Room Heading */}
-        <div className="mb-10">
-          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            {doorText.label}
-          </h2>
-          <p className="mt-2 max-w-2xl text-base text-[#556070] dark:text-[#94A3B8]">
-            {doorText.summary}
-          </p>
-        </div>
+        {activeRoom === 'projects' ? (
+          <div className="mb-10 max-w-2xl">
+            <h1 className="font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+              {t.projects.pageHeading}
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-[#556070] sm:text-lg dark:text-[#94A3B8]">
+              {t.projects.pageIntro}
+            </p>
+          </div>
+        ) : (
+          <div className="mb-10 max-w-2xl">
+            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              {doorText.label}
+            </h2>
+            <p className="mt-2 text-base text-[#556070] dark:text-[#94A3B8]">
+              {doorText.summary}
+            </p>
+          </div>
+        )}
 
         {/* Room Content */}
-        {activeRoom === 'projects' && HAS_REAL_PROJECTS && (
-          <div className="space-y-8">
-            {visibleProjects.map((project, idx) => {
-              const pText = t.projects.items[project.id];
-              const title = validText(pText?.title) ?? project.title;
-              const category = validText(pText?.category ?? project.category);
-              const year = validText(project.year);
-              const description = validText(pText?.description) ?? project.description;
-              const tools = project.tools.filter((tool) => !hasPlaceholder(tool));
-              const liveUrl = validText(project.liveUrl);
-              const liveLabel = validText(pText?.liveUrlLabel ?? project.liveUrlLabel);
-              const repoUrl = validText(project.repoUrl);
-              const repoLabel = validText(pText?.repoUrlLabel ?? project.repoUrlLabel);
-              const hasImage = Boolean(project.image && !hasPlaceholder(project.image));
-
-              return (
-                <article
-                  key={project.id}
-                  className="grid grid-cols-1 gap-6 rounded-2xl border border-[#D4DBE4] bg-white p-6 md:grid-cols-12 dark:border-[#263042] dark:bg-[#141923]"
-                >
-                  <div className={`flex flex-col justify-between ${hasImage ? 'md:col-span-6' : 'md:col-span-12'}`}>
-                    <div>
-                      <div className="font-mono-tabular flex items-center gap-2 text-xs text-[#556070] dark:text-[#94A3B8]">
-                        <span>0{idx + 1}</span>
-                        {category && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>{category}</span>
-                          </>
-                        )}
-                        {year && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>{year}</span>
-                          </>
-                        )}
-                      </div>
-                      <h3 className="font-display mt-2 text-2xl font-bold">
-                        {title}
-                      </h3>
-                      <p className="mt-3 text-sm leading-relaxed text-[#556070] dark:text-[#94A3B8]">
-                        {description}
-                      </p>
-                    </div>
-
-                    {(tools.length > 0 || (liveUrl && liveLabel) || (repoUrl && repoLabel)) && (
-                      <div className="mt-6 space-y-4">
-                        {tools.length > 0 && (
-                          <p className="font-mono-tabular text-xs text-[#12161F] dark:text-[#F1F4F9]">
-                            {tools.join(' · ')}
-                          </p>
-                        )}
-                        {((liveUrl && liveLabel) || (repoUrl && repoLabel)) && (
-                          <div className="flex flex-wrap gap-4 text-xs font-semibold text-[#1D4ED8] dark:text-[#4F83FF]">
-                            {liveUrl && liveLabel && (
-                              <a
-                                href={liveUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 hover:underline"
-                              >
-                                <FolderKanban aria-hidden="true" className="h-3.5 w-3.5" />
-                                {liveLabel}
-                              </a>
-                            )}
-                            {repoUrl && repoLabel && (
-                              <a
-                                href={repoUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 hover:underline"
-                              >
-                                <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                                {repoLabel}
-                              </a>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {hasImage && project.image && (
-                    <div className="overflow-hidden rounded-xl border border-[#D4DBE4] bg-[#EEF1F5] md:col-span-6 dark:border-[#263042] dark:bg-[#0B0E14]">
-                      <img
-                        src={project.image}
-                        alt={project.imageAlt ?? title}
-                        referrerPolicy="no-referrer"
-                        className="aspect-video h-full w-full object-cover"
-                      />
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
+        {activeRoom === 'projects' && (
+          <ProjectStackDeck
+            projects={PROJECTS}
+            scrollContainerRef={scrollContainerRef}
+            baseTopOffset={20}
+          />
         )}
 
         {activeRoom === 'skills' && (
@@ -286,7 +263,10 @@ export function RoomOverlay({
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold">{title}</span>
-                      <ImageIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-[#556070] dark:text-[#94A3B8]" />
+                      <ImageIcon
+                        aria-hidden="true"
+                        className="h-4 w-4 shrink-0 text-[#556070] dark:text-[#94A3B8]"
+                      />
                     </div>
                     {caption && (
                       <p className="mt-1 text-xs text-[#556070] dark:text-[#94A3B8]">
@@ -304,6 +284,17 @@ export function RoomOverlay({
           <CertificatesManager certificates={certificates} />
         )}
       </div>
+
+      {/* Floating "Back to the doors" pill at bottom left */}
+      <button
+        ref={backButtonRef}
+        type="button"
+        onClick={handleCloseWithTransition}
+        className="fixed bottom-5 left-5 z-20 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#D4DBE4] bg-white/95 px-5 py-2.5 text-sm font-semibold text-[#12161F] shadow-lg backdrop-blur-md transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#141923]/95 dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:text-[#4F83FF] dark:focus-visible:outline-[#4F83FF]"
+      >
+        <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+        {t.doors.backToDoors}
+      </button>
     </div>
   );
 }

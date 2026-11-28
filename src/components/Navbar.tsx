@@ -1,19 +1,25 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Calendar, Menu, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { HAS_REAL_PROJECTS, PROFILE } from '../data/portfolioData';
+import { PROFILE } from '../data/portfolioData';
 
-export function Navbar() {
+interface NavbarProps {
+  onOpenBooking: () => void;
+  onOpenProjects: () => void;
+}
+
+export function Navbar({ onOpenBooking, onOpenProjects }: NavbarProps) {
   const { lang, setLang, t } = useLanguage();
   const [now, setNow] = useState<Date>(() => new Date());
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
     { label: t.nav.home, href: '#home' },
-    ...(HAS_REAL_PROJECTS ? [{ label: t.nav.projects, href: '#projects' }] : []),
+    { label: t.nav.projects, href: '#projects', isProjects: true },
     { label: t.nav.skills, href: '#skills' },
     { label: t.nav.gallery, href: '#gallery' },
     { label: t.nav.myStory, href: '#my-story' },
+    { label: t.nav.whyBookMe, href: '#why-book-me' },
     { label: t.nav.contact, href: '#contact' },
   ];
 
@@ -57,12 +63,20 @@ export function Navbar() {
         {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-4 lg:flex xl:gap-6"
+          className="hidden items-center gap-3.5 lg:flex xl:gap-5"
         >
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
+              onClick={
+                link.isProjects
+                  ? (e) => {
+                      e.preventDefault();
+                      onOpenProjects();
+                    }
+                  : undefined
+              }
               className="relative py-1 text-sm font-medium text-[#556070] transition-colors duration-200 hover:text-[#12161F] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-0 after:bg-[#1D4ED8] after:transition-all after:duration-200 hover:after:w-full dark:text-[#94A3B8] dark:hover:text-[#F1F4F9] dark:after:bg-[#4F83FF] dark:focus-visible:outline-[#4F83FF]"
             >
               {link.label}
@@ -125,6 +139,15 @@ export function Navbar() {
 
           <button
             type="button"
+            onClick={onOpenBooking}
+            className="hidden min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 sm:inline-flex dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
+          >
+            <Calendar aria-hidden="true" className="h-3.5 w-3.5" />
+            {t.nav.bookMe}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-menu"
@@ -143,15 +166,34 @@ export function Navbar() {
           aria-label="Mobile navigation"
           className="border-t border-[#D4DBE4] bg-[#F7F8FA] px-4 py-4 lg:hidden dark:border-[#263042] dark:bg-[#0B0E14]"
         >
-          <div className="mb-3 font-mono-tabular text-xs text-[#556070] dark:text-[#94A3B8]">
-            {formattedDate} · {formattedTime}
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-tabular text-xs text-[#556070] dark:text-[#94A3B8]">
+              {formattedDate} · {formattedTime}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenBooking();
+              }}
+              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-[#1D4ED8] sm:hidden dark:bg-[#4F83FF] dark:text-[#0B0E14]"
+            >
+              <Calendar aria-hidden="true" className="h-3.5 w-3.5" />
+              {t.nav.bookMe}
+            </button>
           </div>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {navLinks.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  onClick={handleNavClick}
+                  onClick={(e) => {
+                    if (link.isProjects) {
+                      e.preventDefault();
+                      onOpenProjects();
+                    }
+                    handleNavClick();
+                  }}
                   className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-[#1D4ED8] dark:text-[#F1F4F9] dark:hover:bg-[#141923]"
                 >
                   {link.label}

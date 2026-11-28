@@ -7,22 +7,38 @@ import { useEffect, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { BackToTopButton } from './components/BackToTopButton';
+import { BookingModal } from './components/BookingModal';
 import { CertificatesSection } from './components/CertificatesSection';
 import { ContactFooter } from './components/ContactFooter';
 import { DoorsSection } from './components/DoorsSection';
+import { FeedbackSection } from './components/FeedbackSection';
 import { GallerySection } from './components/GallerySection';
 import { HeroSection } from './components/HeroSection';
 import { MyStorySection } from './components/MyStorySection';
 import { Navbar } from './components/Navbar';
-import { ProjectsSection } from './components/ProjectsSection';
 import { PullCordThemeSwitch } from './components/PullCordThemeSwitch';
 import { RoomOverlay } from './components/RoomOverlay';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { SkillsSection } from './components/SkillsSection';
+import { WhyBookMeSection } from './components/WhyBookMeSection';
 import { useLanguage } from './context/LanguageContext';
-import { CERTIFICATES, DoorId, HAS_REAL_PROJECTS } from './data/portfolioData';
+import { CERTIFICATES, DoorId } from './data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
+
+function getRoomFromLocation(): DoorId | null {
+  if (typeof window === 'undefined') return null;
+  const { pathname, hash } = window.location;
+  const normalizedPath = pathname.replace(/\/+$/, '');
+  if (
+    normalizedPath === '/projects' ||
+    hash === '#projects' ||
+    hash === '#/projects'
+  ) {
+    return 'projects';
+  }
+  return null;
+}
 
 export default function App() {
   const { t } = useLanguage();
@@ -34,7 +50,10 @@ export default function App() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
-  const [activeRoom, setActiveRoom] = useState<DoorId | null>(null);
+  const [activeRoom, setActiveRoom] = useState<DoorId | null>(() =>
+    getRoomFromLocation()
+  );
+  const [bookingOpen, setBookingOpen] = useState(false);
   const [gallerySelectedIndex, setGallerySelectedIndex] = useState<number | null>(
     null
   );
@@ -53,6 +72,53 @@ export default function App() {
     }
     return () => window.removeEventListener('load', refresh);
   }, []);
+
+  // Sync direct links, refresh, and browser Back/Forward for the My Projects page
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const urlRoom = getRoomFromLocation();
+      setActiveRoom((prev) => {
+        if (urlRoom === 'projects') return 'projects';
+        return prev === 'projects' ? null : prev;
+      });
+    };
+
+    window.addEventListener('hashchange', syncFromUrl);
+    window.addEventListener('popstate', syncFromUrl);
+    return () => {
+      window.removeEventListener('hashchange', syncFromUrl);
+      window.removeEventListener('popstate', syncFromUrl);
+    };
+  }, []);
+
+  const handleOpenRoom = (roomId: DoorId) => {
+    setActiveRoom(roomId);
+    if (roomId === 'projects' && typeof window !== 'undefined') {
+      if (window.location.hash !== '#projects') {
+        window.history.pushState(null, '', '#projects');
+      }
+    }
+  };
+
+  const handleCloseRoom = () => {
+    const wasProjects = activeRoom === 'projects';
+    setActiveRoom(null);
+
+    if (wasProjects && typeof window !== 'undefined') {
+      const normalizedPath = window.location.pathname.replace(/\/+$/, '');
+      if (normalizedPath === '/projects') {
+        window.history.replaceState(null, '', '/#doors');
+      } else if (
+        window.location.hash === '#projects' ||
+        window.location.hash === '#/projects'
+      ) {
+        window.history.pushState(null, '', '#doors');
+      }
+      window.requestAnimationFrame(() => {
+        document.getElementById('doors')?.scrollIntoView({ behavior: 'auto' });
+      });
+    }
+  };
 
   const handleOpenGalleryFromRoom = (index: number) => {
     setActiveRoom(null);
@@ -75,12 +141,14 @@ export default function App() {
         onToggle={() => setIsDark((prev) => !prev)}
       />
 
-      <Navbar />
+      <Navbar
+        onOpenBooking={() => setBookingOpen(true)}
+        onOpenProjects={() => handleOpenRoom('projects')}
+      />
 
       <main id="main-content">
-        <HeroSection />
-        <DoorsSection activeRoom={activeRoom} onOpenRoom={setActiveRoom} />
-        {HAS_REAL_PROJECTS && <ProjectsSection />}
+        <HeroSection onOpenBooking={() => setBookingOpen(true)} />
+        <DoorsSection activeRoom={activeRoom} onOpenRoom={handleOpenRoom} />
         <SkillsSection />
         <CertificatesSection certificates={CERTIFICATES} />
         <GallerySection
@@ -88,15 +156,25 @@ export default function App() {
           onSelectIndex={setGallerySelectedIndex}
         />
         <MyStorySection />
+        <WhyBookMeSection onOpenBooking={() => setBookingOpen(true)} />
+        <FeedbackSection />
       </main>
 
-      <ContactFooter />
+      <ContactFooter
+        onOpenBooking={() => setBookingOpen(true)}
+        onOpenProjects={() => handleOpenRoom('projects')}
+      />
 
       <BackToTopButton />
 
+      <BookingModal
+        isOpen={bookingOpen}
+        onClose={() => setBookingOpen(false)}
+      />
+
       <RoomOverlay
         activeRoom={activeRoom}
-        onClose={() => setActiveRoom(null)}
+        onClose={handleCloseRoom}
         onSelectGalleryItem={handleOpenGalleryFromRoom}
         certificates={CERTIFICATES}
       />

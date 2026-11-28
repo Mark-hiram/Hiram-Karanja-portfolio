@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowDownRight, RotateCw } from 'lucide-react';
+import { ArrowDownRight, Calendar, RotateCw } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/portfolioData';
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onOpenBooking: () => void;
+}
+
+export function HeroSection({ onOpenBooking }: HeroSectionProps) {
   const { t } = useLanguage();
   const roles = t.hero.roles;
   const [roleIndex, setRoleIndex] = useState(0);
@@ -210,6 +214,15 @@ export function HeroSection() {
             >
               {t.hero.seeWork}
             </a>
+
+            <button
+              type="button"
+              onClick={onOpenBooking}
+              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1D4ED8]/35 bg-[#EEF1F5] px-6 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#4F83FF]/40 dark:bg-[#141923] dark:text-[#4F83FF] dark:hover:bg-[#4F83FF] dark:hover:text-[#0B0E14]"
+            >
+              <Calendar aria-hidden="true" className="h-4 w-4" />
+              {t.hero.bookMe}
+            </button>
           </div>
         </div>
 

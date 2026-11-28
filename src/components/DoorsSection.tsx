@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
-import { DOORS, DoorId, HAS_REAL_PROJECTS } from '../data/portfolioData';
+import { DOORS, DoorId } from '../data/portfolioData';
 import { useSectionEntrance } from '../hooks/useSectionEntrance';
 import { hasPlaceholder } from '../utils/placeholders';
 
@@ -13,11 +13,10 @@ interface DoorsSectionProps {
   onOpenRoom: (roomId: DoorId) => void;
 }
 
+const VISIBLE_DOORS = DOORS;
+
 export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
   const { t } = useLanguage();
-  const visibleDoors = DOORS.filter(
-    (door) => door.id !== 'projects' || HAS_REAL_PROJECTS
-  );
   const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -26,13 +25,17 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
   const portalRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [hoveredDoor, setHoveredDoor] = useState<DoorId | null>(null);
   const [isZooming, setIsZooming] = useState(false);
+  const prevRoomRef = useRef<DoorId | null>(null);
 
   const prefersReducedMotion = () =>
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Reset doors cleanly whenever returning from a room
+  // Reset doors cleanly whenever returning from a room with a reverse transition
   useEffect(() => {
+    const previousRoom = prevRoomRef.current;
+    prevRoomRef.current = activeRoom;
+
     if (activeRoom !== null) return;
     setIsZooming(false);
     setHoveredDoor(null);
@@ -40,21 +43,48 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
     if (gridRef.current) {
       gsap.set(gridRef.current, { clearProps: 'transform,opacity' });
     }
-    visibleDoors.forEach((door) => {
+
+    VISIBLE_DOORS.forEach((door) => {
       const leaf = doorLeafRefs.current[door.id];
       const portal = portalRefs.current[door.id];
+      const isReturningDoor = previousRoom === door.id;
+
       if (leaf) {
-        gsap.to(leaf, {
-          rotateY: 0,
-          duration: prefersReducedMotion() ? 0 : 0.45,
-          ease: 'power2.out',
-        });
+        if (isReturningDoor && !prefersReducedMotion()) {
+          gsap.fromTo(
+            leaf,
+            { rotateY: -65 },
+            {
+              rotateY: 0,
+              duration: 0.5,
+              ease: 'power2.out',
+              transformOrigin: 'left center',
+            }
+          );
+        } else {
+          gsap.set(leaf, { rotateY: 0 });
+        }
       }
+
       if (portal) {
-        gsap.set(portal, { clearProps: 'transform,opacity,zIndex' });
+        if (isReturningDoor && !prefersReducedMotion()) {
+          gsap.fromTo(
+            portal,
+            { scale: 1.25, opacity: 0.25 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.42,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity,zIndex',
+            }
+          );
+        } else {
+          gsap.set(portal, { clearProps: 'transform,opacity,zIndex' });
+        }
       }
     });
-  }, [activeRoom, visibleDoors]);
+  }, [activeRoom]);
 
   // Subtle entrance reveal on scroll
   useEffect(() => {
@@ -159,12 +189,12 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
         <div
           ref={gridRef}
           className={`grid grid-cols-1 gap-8 ${
-            visibleDoors.length === 3
+            VISIBLE_DOORS.length === 3
               ? 'md:grid-cols-3'
               : 'sm:grid-cols-2 lg:grid-cols-4'
           }`}
         >
-          {visibleDoors.map((door) => {
+          {VISIBLE_DOORS.map((door) => {
             const isPeeking = hoveredDoor === door.id;
             const doorText = t.doors.items[door.id];
             const visibleInsideList = doorText.insideList.filter(
