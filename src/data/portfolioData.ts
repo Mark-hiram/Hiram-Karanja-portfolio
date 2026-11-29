@@ -250,11 +250,11 @@ export const DOORS: DoorConfig[] = [
     plateNumber: '04',
     doorBg: 'bg-[#312E81] dark:bg-[#2E2B7A]',
     doorAccent: 'border-[#A5B4FC]/40',
-    summary: 'BSc degree, ALX Africa programs, Cisco Networking Academy, JKF & hospital recommendation, and academic awards.',
+    summary: 'BSc degree, ALX Africa programs, Cisco Networking Academy, JKF, and academic awards.',
     insideList: [
       'BSc Mathematics & CS (Second Class Lower)',
       'ALX, JKF & 4x Cisco Credentials',
-      'ICT Recommendation, Packages & KCSE',
+      'Computer Packages, KCSE & KCPE',
     ],
   },
 ];
@@ -315,20 +315,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Studio Portrait — Window Light',
     kind: 'photo',
     image: '/assets/aistudio/WhatsApp_Image_2026-11-28_at_23.45.27_7b824b59.jpeg',
-    aspect: 'aspect-[4/3]',
-  },
-  {
-    id: 'gal-photo-4',
-    title: 'Formal Attire — Navy Blazer',
-    kind: 'photo',
-    image: '/assets/aistudio/WhatsApp_Image_2026-11-28_at_23.45.26__2__64a284fe.jpeg',
-    aspect: 'aspect-[4/3]',
-  },
-  {
-    id: 'gal-photo-5',
-    title: 'At the National Treasury & Internal Audit',
-    kind: 'photo',
-    image: '/assets/aistudio/WhatsApp_Image_2026-11-28_at_23.45.26__1__6f8b0c85.jpeg',
     aspect: 'aspect-[4/3]',
   },
   {
@@ -472,17 +458,6 @@ export const CERTIFICATES: CertificateItem[] = [
     focus: 'Participated in the Elimu Scholarship Program Selection Process',
     attachmentUrl: '/assets/aistudio/jkf_certificate__fea9962e.pdf',
     attachmentName: 'JKF Certificate of Participation',
-    attachmentType: 'pdf',
-  },
-  {
-    id: 'cert-rec-nyeri',
-    title: 'ICT Attachment Recommendation Letter',
-    issuer: 'Nyeri County Referral Hospital (Dept. of Health Services)',
-    year: '16 Aug 2023',
-    credentialId: 'Ref: PGH/NYI/ADM/1/55/VOL.V/(103)',
-    focus: 'Commendation for computer repair, network admin, HMIS support, CCTV & intercom installation (15 May – 7 Jul 2023)',
-    attachmentUrl: '/assets/aistudio/my_recommendation_letter__3a753269.pdf',
-    attachmentName: 'Hospital ICT Recommendation Letter',
     attachmentType: 'pdf',
   },
   {

@@ -38,6 +38,8 @@ export interface TranslationContent {
     heading: string;
     subtitle: string;
     clickToEnter: string;
+    tapToEnter: string;
+    openDoorLabel: (label: string) => string;
     insidePrefix: string;
     backToDoors: string;
     roomLabel: string;
@@ -296,6 +298,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       subtitle:
         'Hover or focus on any arch to peek inside. Click to swing it open and enter that section.',
       clickToEnter: 'Click to enter',
+      tapToEnter: 'Tap to enter',
+      openDoorLabel: (label) => `Open ${label}`,
       insidePrefix: 'Inside',
       backToDoors: 'Back to the doors',
       roomLabel: 'Room',
@@ -324,11 +328,11 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         certificates: {
           label: 'Certificates',
           summary:
-            'BSc degree, ALX Africa programs, Cisco Networking Academy, JKF & hospital recommendation, and academic awards.',
+            'BSc degree, ALX Africa programs, Cisco Networking Academy, JKF, and academic awards.',
           insideList: [
             'BSc Mathematics & CS (Second Class Lower)',
             'ALX, JKF & 4x Cisco Credentials',
-            'ICT Recommendation, Packages & KCSE',
+            'Computer Packages, KCSE & KCPE',
           ],
         },
       },
@@ -400,7 +404,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       eyebrow: 'Credentials',
       heading: 'Academic & technical certificates',
       subtitle:
-        'Verified qualifications from academic records, ALX Africa, Cisco Networking Academy, JKF, and ICT recommendations.',
+        'Verified qualifications from academic records, ALX Africa, Cisco Networking Academy, and JKF.',
       showingCount: (count) =>
         `Showing ${count} credential${count === 1 ? '' : 's'}`,
       verifyBtn: 'Verify',
@@ -609,6 +613,8 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       subtitle:
         'Elekeza kipanya au chagua tao lolote kuchungulia ndani. Bofya kufungua na kuingia kwenye sehemu hiyo.',
       clickToEnter: 'Bofya kuingia',
+      tapToEnter: 'Gusa kuingia',
+      openDoorLabel: (label) => `Fungua ${label}`,
       insidePrefix: 'Ndani ya',
       backToDoors: 'Rudi kwenye milango',
       roomLabel: 'Chumba',
@@ -637,11 +643,11 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         certificates: {
           label: 'Vyeti',
           summary:
-            'Shahada ya Chuo Kikuu, vyeti vya ALX Africa, Cisco Networking Academy, JKF, barua ya mapendekezo, na vyeti vya masomo.',
+            'Shahada ya Chuo Kikuu, vyeti vya ALX Africa, Cisco Networking Academy, JKF, na vyeti vya masomo.',
           insideList: [
             'BSc Hisabati na Sayansi ya Kompyuta',
             'ALX, JKF na Vyeti 4 vya Cisco',
-            'Barua ya Mapendekezo, Packages na KCSE',
+            'Computer Packages, KCSE na KCPE',
           ],
         },
       },
@@ -751,7 +757,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       eyebrow: 'Vyeti na Sifa',
       heading: 'Vyeti vya kitaaluma na kiufundi',
       subtitle:
-        'Sifa zilizothibitishwa kutoka kwa rekodi za masomo, ALX Africa, Cisco Networking Academy, JKF, na mapendekezo ya TEHAMA.',
+        'Sifa zilizothibitishwa kutoka kwa rekodi za masomo, ALX Africa, Cisco Networking Academy, na JKF.',
       showingCount: (count) => `Inaonyesha vyeti ${count}`,
       verifyBtn: 'Thibitisha',
       viewFileBtn: 'Tazama faili',
@@ -772,10 +778,6 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'cert-jkf': {
           title: 'Cheti cha Ushiriki — Uchaguzi wa Udhamini wa Elimu (JKF)',
           focus: 'Kushiriki katika mchakato wa uchaguzi wa Mpango wa Udhamini wa Elimu wa Wakfu wa Jomo Kenyatta na Wizara ya Elimu',
-        },
-        'cert-rec-nyeri': {
-          title: 'Barua ya Mapendekezo ya Mafunzo ya TEHAMA',
-          focus: 'Ushuhuda wa ukarabati wa kompyuta, mtandao, usaidizi wa HMIS, CCTV na intercom (Mei – Julai 2023)',
         },
         'cert-cisco-sec': {
           title: 'Usaidizi wa Usalama na Muunganisho (Cisco)',
@@ -829,14 +831,6 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         },
         'gal-photo-3': {
           title: 'Picha ya Studio — Mwanga wa Dirisha',
-          caption: '',
-        },
-        'gal-photo-4': {
-          title: 'Vazi Rasmi — Koti la Bluu',
-          caption: '',
-        },
-        'gal-photo-5': {
-          title: 'Katika Hazina ya Kitaifa na Ukaguzi wa Ndani',
           caption: '',
         },
         'gal-photo-6': {

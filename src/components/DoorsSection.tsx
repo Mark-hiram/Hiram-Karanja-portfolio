@@ -219,7 +219,7 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
                     onMouseLeave={() => handlePeek(door.id, false)}
                     onFocus={() => handlePeek(door.id, true)}
                     onBlur={() => handlePeek(door.id, false)}
-                    aria-label={`${doorText.label}${
+                    aria-label={`${t.doors.openDoorLabel(doorText.label)}${
                       visibleInsideList.length > 0
                         ? `. ${visibleInsideList.join(', ')}`
                         : ''
@@ -293,8 +293,16 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
                         </div>
 
                         {/* Threshold step detail */}
-                        <div className="relative z-10 font-mono-tabular text-[11px] font-medium text-white/80">
-                          {t.doors.clickToEnter}
+                        <div
+                          aria-hidden="true"
+                          className="relative z-10 font-mono-tabular text-[11px] font-medium text-white/80"
+                        >
+                          <span className="hidden opacity-0 transition-opacity duration-200 motion-reduce:transition-none group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:block">
+                            {t.doors.clickToEnter}
+                          </span>
+                          <span className="block [@media(hover:hover)_and_(pointer:fine)]:hidden">
+                            {t.doors.tapToEnter}
+                          </span>
                         </div>
                       </div>
                     </div>
