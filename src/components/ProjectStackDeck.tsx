@@ -190,16 +190,18 @@ export function ProjectStackDeck({
       });
   }, [projects, t.projects]);
 
-  const categories = useMemo(() => {
-    const seen = new Set<string>();
+  const { categories, categoryCounts } = useMemo(() => {
+    const counts = new Map<string, number>();
     const list: string[] = [];
     resolvedProjects.forEach((p) => {
-      if (p.category && !seen.has(p.category)) {
-        seen.add(p.category);
-        list.push(p.category);
+      if (p.category) {
+        if (!counts.has(p.category)) {
+          list.push(p.category);
+        }
+        counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
       }
     });
-    return list;
+    return { categories: list, categoryCounts: counts };
   }, [resolvedProjects]);
 
   const effectiveCategory =
@@ -211,6 +213,24 @@ export function ProjectStackDeck({
     if (effectiveCategory === 'ALL') return resolvedProjects;
     return resolvedProjects.filter((p) => p.category === effectiveCategory);
   }, [effectiveCategory, resolvedProjects]);
+
+  useEffect(() => {
+    cardRefs.current = cardRefs.current.slice(0, filteredProjects.length);
+  }, [filteredProjects.length]);
+
+  const handleSelectCategory = (category: string) => {
+    setActiveCategory(category);
+    const scroller = scrollContainerRef?.current;
+    if (scroller && scroller.scrollTop > 220) {
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scroller.scrollTo({
+        top: 0,
+        behavior: prefersReduced ? 'auto' : 'smooth',
+      });
+    }
+  };
 
   const selectedProject = useMemo(
     () => resolvedProjects.find((p) => p.raw.id === selectedProjectId) ?? null,
@@ -339,32 +359,37 @@ export function ProjectStackDeck({
         >
           <button
             type="button"
-            onClick={() => setActiveCategory('ALL')}
+            onClick={() => handleSelectCategory('ALL')}
             aria-pressed={effectiveCategory === 'ALL'}
-            className={`min-h-[44px] cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:focus-visible:outline-[#4F83FF] ${
+            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:focus-visible:outline-[#4F83FF] ${
               effectiveCategory === 'ALL'
                 ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white dark:border-[#4F83FF] dark:bg-[#4F83FF] dark:text-[#0B0E14]'
                 : 'border-[#D4DBE4] bg-white text-[#556070] hover:border-[#1D4ED8] hover:text-[#12161F] dark:border-[#263042] dark:bg-[#141923] dark:text-[#94A3B8] dark:hover:border-[#4F83FF] dark:hover:text-[#F1F4F9]'
             }`}
           >
-            {t.projects.allCategories}
+            <span>{t.projects.allCategories}</span>
+            <span className="font-mono-tabular opacity-80">
+              ({resolvedProjects.length})
+            </span>
           </button>
 
           {categories.map((cat) => {
             const isSelected = effectiveCategory === cat;
+            const count = categoryCounts.get(cat) ?? 0;
             return (
               <button
                 key={cat}
                 type="button"
-                onClick={() => setActiveCategory(cat)}
+                onClick={() => handleSelectCategory(cat)}
                 aria-pressed={isSelected}
-                className={`min-h-[44px] cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:focus-visible:outline-[#4F83FF] ${
+                className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:focus-visible:outline-[#4F83FF] ${
                   isSelected
                     ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white dark:border-[#4F83FF] dark:bg-[#4F83FF] dark:text-[#0B0E14]'
                     : 'border-[#D4DBE4] bg-white text-[#556070] hover:border-[#1D4ED8] hover:text-[#12161F] dark:border-[#263042] dark:bg-[#141923] dark:text-[#94A3B8] dark:hover:border-[#4F83FF] dark:hover:text-[#F1F4F9]'
                 }`}
               >
-                {cat}
+                <span>{cat}</span>
+                <span className="font-mono-tabular opacity-80">({count})</span>
               </button>
             );
           })}
