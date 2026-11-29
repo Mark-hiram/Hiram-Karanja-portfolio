@@ -12,6 +12,7 @@ import {
   FolderKanban,
   Layers,
   Smartphone,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -122,6 +123,8 @@ interface ResolvedProject {
   problem?: string;
   whatIDid?: string;
   result?: string;
+  impactStat?: string;
+  features: string[];
   tools: string[];
   image?: string;
   liveUrl?: string;
@@ -167,6 +170,10 @@ export function ProjectStackDeck({
           problem: validText(pText?.problem) ?? validText(project.problem),
           whatIDid: validText(pText?.whatIDid) ?? validText(project.whatIDid),
           result: validText(pText?.result) ?? validText(project.result),
+          impactStat: validText(pText?.impactStat) ?? validText(project.impactStat),
+          features: (pText?.features ?? project.features ?? []).filter(
+            (feature) => !hasPlaceholder(feature) && Boolean(feature.trim())
+          ),
           tools: project.tools.filter((tool) => !hasPlaceholder(tool) && Boolean(tool.trim())),
           image: validText(project.image),
           liveUrl: validText(project.liveUrl),
@@ -328,7 +335,7 @@ export function ProjectStackDeck({
         <div
           role="group"
           aria-label={t.projects.filterLabel}
-          className="mb-8 flex flex-wrap items-center gap-2.5"
+          className="mb-8 flex flex-wrap items-center gap-2.5 print:hidden"
         >
           <button
             type="button"
@@ -386,13 +393,16 @@ export function ProjectStackDeck({
                   cardRefs.current[index] = el;
                 }}
                 onClick={(e) => {
+                  if (!hasCaseStudy) return;
                   if ((e.target as HTMLElement).closest('a, button')) return;
                   openProjectDetails(project.raw.id, e.currentTarget);
                 }}
                 style={isTall ? undefined : { top: `${stickyTop}px` }}
                 className={`${
                   isTall ? 'relative' : 'sticky'
-                } origin-top cursor-pointer rounded-3xl border border-[#D4DBE4] bg-white p-6 shadow-lg transition-colors hover:border-[#1D4ED8]/60 sm:p-10 lg:p-12 dark:border-[#263042] dark:bg-[#141923] dark:hover:border-[#4F83FF]/60`}
+                } print:static print:shadow-none print:break-inside-avoid origin-top ${
+                  hasCaseStudy ? 'cursor-pointer hover:border-[#1D4ED8]/60 dark:hover:border-[#4F83FF]/60' : ''
+                } rounded-3xl border border-[#D4DBE4] bg-white p-6 shadow-lg transition-colors sm:p-10 lg:p-12 dark:border-[#263042] dark:bg-[#141923]`}
               >
                 <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
                   {/* Text Column: always above screenshot on small screens, alternates left/right on lg+ */}
@@ -447,10 +457,35 @@ export function ProjectStackDeck({
                         </div>
                       )}
 
+                      {project.impactStat && (
+                        <div className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#115E59]/25 bg-[#115E59]/8 px-3 py-1.5 text-xs font-semibold text-[#115E59] dark:border-[#5EEAD4]/25 dark:bg-[#5EEAD4]/10 dark:text-[#5EEAD4]">
+                          <TrendingUp aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                          <span>{project.impactStat}</span>
+                        </div>
+                      )}
+
                       {project.description && (
                         <p className="mt-4 text-sm leading-relaxed text-[#556070] sm:text-base dark:text-[#94A3B8]">
                           {project.description}
                         </p>
+                      )}
+
+                      {project.features.length > 0 && (
+                        <div className="mt-5">
+                          <p className="text-xs font-medium text-[#556070] dark:text-[#94A3B8]">
+                            {t.projects.featuresLabel}
+                          </p>
+                          <ul className="mt-2 flex flex-wrap gap-2">
+                            {project.features.map((feature) => (
+                              <li
+                                key={feature}
+                                className="rounded-md border border-[#D4DBE4] bg-[#EEF1F5] px-2.5 py-1 text-xs font-medium text-[#12161F] first-letter:uppercase dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9]"
+                              >
+                                {feature}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       )}
                     </div>
 
@@ -477,43 +512,53 @@ export function ProjectStackDeck({
                           </div>
                         )}
 
-                        <div className="mt-5 flex flex-wrap items-center gap-4 text-sm font-semibold">
-                          <button
-                            type="button"
-                            aria-haspopup="dialog"
-                            onClick={(e) =>
-                              openProjectDetails(project.raw.id, e.currentTarget)
-                            }
-                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-4 py-2 text-xs font-semibold text-[#12161F] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:text-[#4F83FF]"
-                          >
-                            <span>{t.projects.viewDetails}</span>
-                            <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
-                          </button>
+                        {(hasCaseStudy || project.liveUrl || project.repoUrl) && (
+                          <div className="mt-5 flex flex-wrap items-center gap-4 text-sm font-semibold">
+                            {hasCaseStudy && (
+                              <button
+                                type="button"
+                                aria-haspopup="dialog"
+                                onClick={(e) =>
+                                  openProjectDetails(project.raw.id, e.currentTarget)
+                                }
+                                className="print:hidden inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-4 py-2 text-xs font-semibold text-[#12161F] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:text-[#4F83FF]"
+                              >
+                                <span>{t.projects.viewDetails}</span>
+                                <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+                              </button>
+                            )}
 
-                          {project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex min-h-[44px] items-center gap-1 text-[#1D4ED8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:text-[#4F83FF]"
-                            >
-                              {project.liveLabel}
-                              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-                            </a>
-                          )}
+                            {project.liveUrl && (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-[44px] items-center gap-1.5 text-[#1D4ED8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:text-[#4F83FF]"
+                              >
+                                <span>{project.liveLabel}</span>
+                                <ArrowUpRight aria-hidden="true" className="h-4 w-4 print:hidden" />
+                                <span className="font-mono-tabular hidden text-xs font-normal text-[#556070] print:inline">
+                                  ({project.liveUrl})
+                                </span>
+                              </a>
+                            )}
 
-                          {project.repoUrl && (
-                            <a
-                              href={project.repoUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex min-h-[44px] items-center gap-1 text-[#556070] hover:text-[#12161F] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:text-[#94A3B8] dark:hover:text-[#F1F4F9]"
-                            >
-                              {project.repoLabel}
-                              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-                            </a>
-                          )}
-                        </div>
+                            {project.repoUrl && (
+                              <a
+                                href={project.repoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex min-h-[44px] items-center gap-1.5 text-[#556070] hover:text-[#12161F] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:text-[#94A3B8] dark:hover:text-[#F1F4F9]"
+                              >
+                                <span>{project.repoLabel}</span>
+                                <ArrowUpRight aria-hidden="true" className="h-4 w-4 print:hidden" />
+                                <span className="font-mono-tabular hidden text-xs font-normal text-[#556070] print:inline">
+                                  ({project.repoUrl})
+                                </span>
+                              </a>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -545,7 +590,7 @@ export function ProjectStackDeck({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeProjectDetails();
           }}
-          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs sm:p-6"
+          className="print:hidden fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs sm:p-6"
         >
           <div className="my-auto w-full max-w-3xl rounded-3xl border border-[#D4DBE4] bg-white p-6 text-[#12161F] shadow-2xl sm:p-8 dark:border-[#263042] dark:bg-[#141923] dark:text-[#F1F4F9]">
             <div className="flex items-start justify-between gap-4 border-b border-[#EEF1F5] pb-5 dark:border-[#263042]">
@@ -595,10 +640,37 @@ export function ProjectStackDeck({
             </div>
 
             <div className="mt-6 space-y-5">
+              {selectedProject.impactStat && (
+                <div className="inline-flex items-center gap-2 rounded-lg border border-[#115E59]/25 bg-[#115E59]/8 px-3 py-1.5 text-xs font-semibold text-[#115E59] dark:border-[#5EEAD4]/25 dark:bg-[#5EEAD4]/10 dark:text-[#5EEAD4]">
+                  <TrendingUp aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {t.projects.impactLabel}: {selectedProject.impactStat}
+                  </span>
+                </div>
+              )}
+
               {selectedProject.description && (
                 <p className="text-sm leading-relaxed text-[#556070] sm:text-base dark:text-[#94A3B8]">
                   {selectedProject.description}
                 </p>
+              )}
+
+              {selectedProject.features.length > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-[#556070] dark:text-[#94A3B8]">
+                    {t.projects.featuresLabel}
+                  </p>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {selectedProject.features.map((feature) => (
+                      <li
+                        key={feature}
+                        className="rounded-md border border-[#D4DBE4] bg-[#EEF1F5] px-2.5 py-1 text-xs font-medium text-[#12161F] first-letter:uppercase dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9]"
+                      >
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
               {(selectedProject.problem ||

@@ -114,7 +114,7 @@ export function WhyBookMeSection({ onOpenBooking }: WhyBookMeSectionProps) {
               {t.whyBookMe.closingText}
             </p>
 
-            <div className="mt-6">
+            <div className="print:hidden mt-6">
               <button
                 type="button"
                 onClick={onOpenBooking}

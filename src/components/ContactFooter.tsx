@@ -88,7 +88,7 @@ export function ContactFooter({ onOpenProjects }: ContactFooterProps) {
   const visibleSocialLinks = SOCIAL_LINKS.filter((item) => Boolean(validText(item.url)));
 
   return (
-    <footer className="bg-[#F7F8FA] py-12 text-[#12161F] dark:bg-[#0B0E14] dark:text-[#F1F4F9]">
+    <footer className="bg-[#F7F8FA] pb-28 pt-12 text-[#12161F] print:py-6 sm:pb-24 dark:bg-[#0B0E14] dark:text-[#F1F4F9]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {visibleSocialLinks.length > 0 && (
           <div className="flex flex-col justify-between gap-4 pb-8 sm:flex-row sm:items-center">
@@ -110,7 +110,10 @@ export function ContactFooter({ onOpenProjects }: ContactFooterProps) {
                 >
                   <SocialIcon id={social.id} />
                   <span>{social.label}</span>
-                  <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 opacity-70" />
+                  <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 opacity-70 print:hidden" />
+                  <span className="font-mono-tabular hidden text-[11px] font-normal text-[#556070] print:inline">
+                    ({social.url})
+                  </span>
                 </a>
               ))}
             </nav>
@@ -119,7 +122,7 @@ export function ContactFooter({ onOpenProjects }: ContactFooterProps) {
 
         {/* Bottom Footer Row: Site Links & Copyright */}
         <div className="flex flex-col justify-between gap-6 border-t border-[#D4DBE4] pt-8 text-sm text-[#556070] sm:flex-row sm:items-center dark:border-[#263042] dark:text-[#94A3B8]">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div className="print:hidden flex flex-wrap items-center gap-x-6 gap-y-2">
             <a href="#home" className="hover:text-[#12161F] dark:hover:text-[#F1F4F9]">
               {t.contact.footerLinks.home}
             </a>

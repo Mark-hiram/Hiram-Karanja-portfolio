@@ -154,7 +154,7 @@ export function GallerySection({
                   {/* Enlarge affordance */}
                   <span
                     aria-hidden="true"
-                    className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#12161F]/75 text-white opacity-0 backdrop-blur-xs transition-opacity duration-200 group-hover:opacity-100"
+                    className="print:hidden absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#12161F]/75 text-white opacity-0 backdrop-blur-xs transition-opacity duration-200 group-hover:opacity-100"
                   >
                     <Maximize2 className="h-4 w-4" />
                   </span>
@@ -190,7 +190,7 @@ export function GallerySection({
           aria-modal="true"
           aria-label={activeTranslated?.title ?? activeItem.title}
           onClick={() => onSelectIndex(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E14]/90 p-4 backdrop-blur-sm sm:p-8"
+          className="print:hidden fixed inset-0 z-50 flex items-center justify-center bg-[#0B0E14]/90 p-4 backdrop-blur-sm sm:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}

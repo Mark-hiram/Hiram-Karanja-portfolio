@@ -178,11 +178,11 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
                       </span>
                       <RotateCw
                         aria-hidden="true"
-                        className="h-4 w-4 shrink-0 text-[#556070] dark:text-[#94A3B8]"
+                        className="print:hidden h-4 w-4 shrink-0 text-[#556070] dark:text-[#94A3B8]"
                       />
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-[#EEF1F5] pt-2 text-xs text-[#556070] dark:border-[#263042] dark:text-[#94A3B8]">
+                    <div className="print:hidden mt-3 flex items-center justify-between border-t border-[#EEF1F5] pt-2 text-xs text-[#556070] dark:border-[#263042] dark:text-[#94A3B8]">
                       <span className="font-mono-tabular">
                         0{roleIndex + 1} / 0{roles.length}
                       </span>
@@ -199,7 +199,7 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
           </p>
 
           {/* Action Buttons */}
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="print:hidden mt-8 flex flex-wrap items-center gap-4">
             <a
               href="#contact"
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"

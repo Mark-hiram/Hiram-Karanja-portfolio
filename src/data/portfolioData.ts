@@ -20,6 +20,8 @@ export interface ProjectItem {
   problem?: string;
   whatIDid?: string;
   result?: string;
+  impactStat?: string;
+  features?: string[];
   tools: string[];
   icon?: ProjectIconKey;
   device?: 'laptop' | 'phone';
@@ -139,8 +141,70 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
 ];
 
 // Add real projects below using the ProjectItem fields:
-// { id, title, category, year, description, role, problem, whatIDid, result, tools, image, device, icon, liveUrl, repoUrl }
-export const PROJECTS: ProjectItem[] = [];
+// { id, title, category, year, description, role, problem, whatIDid, result, impactStat, features, tools, image, device, icon, liveUrl, repoUrl }
+export const PROJECTS: ProjectItem[] = [
+  {
+    id: 'smart-cart',
+    title: 'Smart Cart',
+    category: 'Web App',
+    year: '2026',
+    description:
+      'A mobile-first supermarket scan-as-you-shop web app in English and Kiswahili. Shoppers scan barcodes, track their total and budget, and show a cart code to the cashier. Payment happens at the till.',
+    features: [
+      'barcode scanning',
+      'budget alerts',
+      'loyalty points',
+      'separate staff and management portals',
+      'offline support',
+      'AI assistant',
+    ],
+    tools: ['React', 'TypeScript', 'Vite', 'Express', 'Gemini AI'],
+    icon: 'smartphone',
+    device: 'phone',
+    repoUrl: 'https://github.com/Mark-hiram/smartCart-scan-shop',
+    liveUrl: 'https://smart-scan-cart.onrender.com',
+  },
+  {
+    id: 'muranga-connect',
+    title: "Murang'a Connect",
+    category: 'Web App',
+    year: '2026',
+    description:
+      "A student demonstration of a public service request portal. Users submit a request, get a reference number and track its status. Data is saved only in the user's browser. It is not an official county system.",
+    features: [
+      'request form with validation',
+      'request tracking',
+      'demo dashboard',
+      'CSV export',
+    ],
+    tools: ['HTML', 'CSS', 'JavaScript'],
+    icon: 'code',
+    device: 'laptop',
+    repoUrl: 'https://github.com/Mark-hiram/murang-a-public-service-request',
+    liveUrl: 'https://murang-a-public-service-request.vercel.app/',
+  },
+  {
+    id: 'hudumalink',
+    title: 'HudumaLink',
+    category: 'Web App',
+    year: '2026',
+    description:
+      'A front-end prototype of a public service request portal. Citizens can report an issue and track it, and a demo admin dashboard updates its status. Data is saved only in the browser. It is not an official government service.',
+    features: [
+      'demo sign-in',
+      'issue reporting with optional photo',
+      'tracking numbers',
+      'admin dashboard',
+      'status filters',
+      'help centre',
+    ],
+    tools: ['HTML', 'CSS', 'JavaScript'],
+    icon: 'layers',
+    device: 'laptop',
+    repoUrl: 'https://github.com/Mark-hiram/hudumalink_public_service_request_system',
+    liveUrl: 'https://hudumalinkpublicservicerequestsyste.vercel.app/',
+  },
+];
 
 export const HAS_REAL_PROJECTS = PROJECTS.some(
   (project) => !hasPlaceholder(project.title) && Boolean(project.title.trim())

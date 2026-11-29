@@ -158,7 +158,7 @@ export function PullCordThemeSwitch({ isDark, onToggle }: PullCordThemeSwitchPro
   return (
     <div
       ref={cordGroupRef}
-      className="fixed right-3 top-0 z-[55] flex flex-col items-center sm:right-6"
+      className="print:hidden fixed right-3 top-0 z-[55] flex flex-col items-center sm:right-6"
     >
       {/* Ceiling brass anchor */}
       <div

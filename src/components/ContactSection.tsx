@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
-import { Calendar, Check, Copy, Mail, Phone } from 'lucide-react';
+import { Calendar, Check, Copy, Mail, Phone, Printer } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/portfolioData';
 import { useSectionEntrance } from '../hooks/useSectionEntrance';
 import { validText } from '../utils/placeholders';
+import { triggerPrint } from '../utils/print';
 
 interface ContactSectionProps {
   onOpenBooking: () => void;
@@ -52,7 +53,7 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] break-all sm:break-normal sm:whitespace-nowrap shrink-0 dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
+                  className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] break-all print:border print:border-[#CBD5E1] print:bg-white print:text-[#12161F] sm:break-normal sm:whitespace-nowrap shrink-0 dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
                 >
                   <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
                   <span>
@@ -62,7 +63,7 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
 
                 <a
                   href={`tel:${PROFILE.phone}`}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-5 py-2.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-5 py-2.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] print:border-[#CBD5E1] print:bg-white whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
                 >
                   <Phone aria-hidden="true" className="h-4 w-4" />
                   {PROFILE.phone}
@@ -71,7 +72,7 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D4DBE4] bg-white px-4 py-2.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
+                  className="print:hidden inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D4DBE4] bg-white px-4 py-2.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
                 >
                   {copiedEmail ? (
                     <>
@@ -89,10 +90,19 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
                 <button
                   type="button"
                   onClick={onOpenBooking}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#1D4ED8]/35 bg-[#EEF1F5] px-4 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-[#1D4ED8] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#4F83FF]/40 dark:bg-[#0B0E14] dark:text-[#4F83FF] dark:hover:bg-[#4F83FF] dark:hover:text-[#0B0E14]"
+                  className="print:hidden inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#1D4ED8]/35 bg-[#EEF1F5] px-4 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-[#1D4ED8] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#4F83FF]/40 dark:bg-[#0B0E14] dark:text-[#4F83FF] dark:hover:bg-[#4F83FF] dark:hover:text-[#0B0E14]"
                 >
                   <Calendar aria-hidden="true" className="h-4 w-4" />
                   {t.contact.bookMe}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={triggerPrint}
+                  className="print:hidden inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D4DBE4] bg-white px-4 py-2.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
+                >
+                  <Printer aria-hidden="true" className="h-4 w-4" />
+                  {t.contact.printPortfolio}
                 </button>
               </div>
             </div>

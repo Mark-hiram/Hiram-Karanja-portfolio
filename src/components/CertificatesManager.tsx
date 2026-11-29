@@ -99,8 +99,8 @@ export function CertificatesManager({ certificates }: CertificatesManagerProps) 
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-[#D4DBE4] bg-white px-2.5 py-1 text-xs font-semibold text-[#1D4ED8] transition-colors hover:bg-[#EEF1F5] dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#4F83FF] dark:hover:bg-[#1B2230]"
                       >
-                        <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                        {t.certificates.verifyBtn}
+                        <ExternalLink aria-hidden="true" className="h-3.5 w-3.5 print:hidden" />
+                        <span>{t.certificates.verifyBtn}</span>
                       </a>
                     )}
 
@@ -108,7 +108,7 @@ export function CertificatesManager({ certificates }: CertificatesManagerProps) 
                       <button
                         type="button"
                         onClick={() => setPreviewCert(cert)}
-                        className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-md border border-[#D4DBE4] bg-[#F7F8FA] px-2.5 py-1 text-xs font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9]"
+                        className="print:hidden inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-md border border-[#D4DBE4] bg-[#F7F8FA] px-2.5 py-1 text-xs font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9]"
                       >
                         {cert.attachmentType === 'pdf' ? (
                           <FileText aria-hidden="true" className="h-3.5 w-3.5" />
@@ -133,7 +133,7 @@ export function CertificatesManager({ certificates }: CertificatesManagerProps) 
           aria-modal="true"
           aria-label={`Certificate preview for ${previewCert.title}`}
           onClick={() => setPreviewCert(null)}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0B0E14]/90 p-4 backdrop-blur-sm sm:p-8"
+          className="print:hidden fixed inset-0 z-[60] flex items-center justify-center bg-[#0B0E14]/90 p-4 backdrop-blur-sm sm:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}

@@ -121,7 +121,9 @@ export function FeedbackSection() {
     <section
       id="feedback"
       ref={sectionRef}
-      className="snap-start scroll-mt-16 border-b border-[#D4DBE4] bg-[#EEF1F5] py-16 sm:py-24 dark:border-[#263042] dark:bg-[#141923]"
+      className={`snap-start scroll-mt-16 border-b border-[#D4DBE4] bg-[#EEF1F5] py-16 sm:py-24 dark:border-[#263042] dark:bg-[#141923] ${
+        approvedFeedback.length === 0 ? 'print:hidden' : ''
+      }`}
     >
       <div ref={containerRef} className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -147,7 +149,7 @@ export function FeedbackSection() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className={`rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#0B0E14] ${
+            className={`print:hidden rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#0B0E14] ${
               approvedFeedback.length > 0 ? 'lg:col-span-6' : ''
             }`}
           >

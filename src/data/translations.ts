@@ -16,6 +16,7 @@ export interface TranslationContent {
     openMenu: string;
     closeMenu: string;
     bookMe: string;
+    printPortfolio: string;
   };
   pullCord: {
     toLight: string;
@@ -59,8 +60,10 @@ export interface TranslationContent {
     allCategories: string;
     filterLabel: string;
     noCategoryMatches: string;
+    featuresLabel: string;
     toolsLabel: string;
     roleLabel: string;
+    impactLabel: string;
     problemLabel: string;
     whatIDidLabel: string;
     resultLabel: string;
@@ -75,6 +78,8 @@ export interface TranslationContent {
         category?: string;
         description?: string;
         role?: string;
+        impactStat?: string;
+        features?: string[];
         problem?: string;
         whatIDid?: string;
         result?: string;
@@ -153,6 +158,7 @@ export interface TranslationContent {
     copyEmail: string;
     copied: string;
     bookMe: string;
+    printPortfolio: string;
     availabilityLabel: string;
     academicLabel: string;
     locationLabel: string;
@@ -267,6 +273,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       openMenu: 'Open navigation menu',
       closeMenu: 'Close navigation menu',
       bookMe: 'Book me',
+      printPortfolio: 'Print / PDF',
     },
     pullCord: {
       toLight: 'Pull cord to switch to light mode',
@@ -338,8 +345,10 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       allCategories: 'All',
       filterLabel: 'Filter projects by category',
       noCategoryMatches: 'No projects in this category yet.',
+      featuresLabel: 'Features',
       toolsLabel: 'Tools & Stack',
       roleLabel: 'Role',
+      impactLabel: 'Impact',
       problemLabel: 'Problem',
       whatIDidLabel: 'What I did',
       resultLabel: 'Result',
@@ -427,6 +436,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       copyEmail: 'Copy email',
       copied: 'Copied',
       bookMe: 'Book me',
+      printPortfolio: 'Print / Save PDF',
       availabilityLabel: 'Availability Status',
       academicLabel: 'Academic Background',
       locationLabel: 'Location',
@@ -576,6 +586,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       openMenu: 'Fungua menyu ya urambazaji',
       closeMenu: 'Funga menyu ya urambazaji',
       bookMe: 'Weka miadi',
+      printPortfolio: 'Chapisha / PDF',
     },
     pullCord: {
       toLight: 'Vuta kamba kubadili kuwa mwanga',
@@ -647,8 +658,10 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       allCategories: 'Zote',
       filterLabel: 'Chuja miradi kwa kategoria',
       noCategoryMatches: 'Hakuna miradi katika kategoria hii bado.',
+      featuresLabel: 'Vipengele',
       toolsLabel: 'Zana na Teknolojia',
       roleLabel: 'Jukumu',
+      impactLabel: 'Matokeo',
       problemLabel: 'Tatizo',
       whatIDidLabel: 'Nilichofanya',
       resultLabel: 'Matokeo',
@@ -656,7 +669,45 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       closeDetails: 'Funga maelezo ya mradi',
       liveDemoLabel: 'Onyesho la moja kwa moja',
       codeLabel: 'Msimbo',
-      items: {},
+      items: {
+        'smart-cart': {
+          category: 'Programu ya Wavuti',
+          description:
+            'Programu ya wavuti ya ununuzi wa kujichanganulia bidhaa dukani inayolenga simu kwa Kiingereza na Kiswahili. Wanunuzi huchanganua msimbomilia, kufuatilia jumla na bajeti yao, na kumwonyesha mhudumu msimbo wa kikapu. Malipo hufanyika kwenye kaunta ya malipo.',
+          features: [
+            'uchanganuzi wa msimbomilia',
+            'tahadhari za bajeti',
+            'pointi za uaminifu',
+            'milango tofauti ya wafanyakazi na usimamizi',
+            'uwezo wa kufanya kazi bila intaneti',
+            'msaidizi wa AI',
+          ],
+        },
+        'muranga-connect': {
+          category: 'Programu ya Wavuti',
+          description:
+            'Onyesho la mwanafunzi la lango la maombi ya huduma za umma. Watumiaji huwasilisha ombi, hupata nambari ya kumbukumbu na kufuatilia hali yake. Data huhifadhiwa kwenye kivinjari cha mtumiaji pekee. Si mfumo rasmi wa kaunti.',
+          features: [
+            'fomu ya maombi yenye uthibitishaji',
+            'ufuatiliaji wa maombi',
+            'dashibodi ya onyesho',
+            'uhamishaji wa CSV',
+          ],
+        },
+        hudumalink: {
+          category: 'Programu ya Wavuti',
+          description:
+            'Mfano wa awali wa kiolesura cha lango la maombi ya huduma za umma. Wananchi wanaweza kuripoti tatizo na kulifuatilia, na dashibodi ya onyesho ya msimamizi husasisha hali yake. Data huhifadhiwa kwenye kivinjari pekee. Si huduma rasmi ya serikali.',
+          features: [
+            'kuingia kwa onyesho',
+            'kuripoti tatizo na picha ya hiari',
+            'nambari za ufuatiliaji',
+            'dashibodi ya msimamizi',
+            'vichujio vya hali',
+            'kituo cha msaada',
+          ],
+        },
+      },
     },
     skills: {
       eyebrow: 'Uwezo na Utaalamu',
@@ -867,6 +918,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       copyEmail: 'Nakili barua pepe',
       copied: 'Imenakiliwa',
       bookMe: 'Weka miadi',
+      printPortfolio: 'Chapisha / Hifadhi PDF',
       availabilityLabel: 'Hali ya Upatikanaji',
       academicLabel: 'Historia ya Masomo',
       locationLabel: 'Mahali',

@@ -13,6 +13,7 @@ import { ContactFooter } from './components/ContactFooter';
 import { ContactSection } from './components/ContactSection';
 import { DoorsSection } from './components/DoorsSection';
 import { FeedbackSection } from './components/FeedbackSection';
+import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { GallerySection } from './components/GallerySection';
 import { HeroSection } from './components/HeroSection';
 import { MyStorySection } from './components/MyStorySection';
@@ -24,6 +25,7 @@ import { SkillsSection } from './components/SkillsSection';
 import { WhyBookMeSection } from './components/WhyBookMeSection';
 import { useLanguage } from './context/LanguageContext';
 import { CERTIFICATES, DoorId } from './data/portfolioData';
+import { prepareForPrint } from './utils/print';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -55,6 +57,7 @@ export default function App() {
     getRoomFromLocation()
   );
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [backToTopVisible, setBackToTopVisible] = useState(false);
   const [gallerySelectedIndex, setGallerySelectedIndex] = useState<number | null>(
     null
   );
@@ -68,10 +71,14 @@ export default function App() {
   useEffect(() => {
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener('load', refresh);
+    window.addEventListener('beforeprint', prepareForPrint);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(refresh).catch(() => {});
     }
-    return () => window.removeEventListener('load', refresh);
+    return () => {
+      window.removeEventListener('load', refresh);
+      window.removeEventListener('beforeprint', prepareForPrint);
+    };
   }, []);
 
   // Sync direct links, refresh, and browser Back/Forward for the My Projects page
@@ -147,7 +154,7 @@ export default function App() {
         onOpenProjects={() => handleOpenRoom('projects')}
       />
 
-      <main id="main-content">
+      <main id="main-content" className={activeRoom ? 'print:hidden' : undefined}>
         <HeroSection onOpenBooking={() => setBookingOpen(true)} />
         <DoorsSection activeRoom={activeRoom} onOpenRoom={handleOpenRoom} />
         <SkillsSection />
@@ -162,11 +169,13 @@ export default function App() {
         <FeedbackSection />
       </main>
 
-      <ContactFooter
-        onOpenProjects={() => handleOpenRoom('projects')}
-      />
+      <div className={activeRoom ? 'print:hidden' : undefined}>
+        <ContactFooter
+          onOpenProjects={() => handleOpenRoom('projects')}
+        />
+      </div>
 
-      <BackToTopButton />
+      <BackToTopButton onVisibilityChange={setBackToTopVisible} />
 
       <BookingModal
         isOpen={bookingOpen}
@@ -178,6 +187,11 @@ export default function App() {
         onClose={handleCloseRoom}
         onSelectGalleryItem={handleOpenGalleryFromRoom}
         certificates={CERTIFICATES}
+      />
+
+      <FloatingWhatsAppButton
+        stackAboveBackToTop={backToTopVisible && activeRoom === null}
+        hiddenByModal={bookingOpen || gallerySelectedIndex !== null}
       />
     </div>
   );

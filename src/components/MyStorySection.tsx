@@ -88,8 +88,8 @@ export function MyStorySection() {
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left: Large Sticky Scroll-Changing Year */}
-          <div className="lg:col-span-5">
-            <div className="sticky top-24 rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#141923]">
+          <div className="lg:col-span-5 print:hidden">
+            <div className="sticky top-24 print:static rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#141923]">
               <div className="font-mono-tabular text-xs text-[#556070] dark:text-[#94A3B8]">
                 {t.story.activeMarker} · 0{activeIndex + 1} / 0{STORY_ENTRIES.length}
               </div>
@@ -110,7 +110,7 @@ export function MyStorySection() {
               </div>
 
               {/* Interactive year jump selector */}
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="print:hidden mt-5 flex flex-wrap gap-2">
                 {STORY_ENTRIES.map((item, idx) => (
                   <button
                     key={item.id}

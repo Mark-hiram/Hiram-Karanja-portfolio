@@ -65,3 +65,93 @@
     scroll-snap-type: none;
   }
 }
+
+/* Clean light-mode formatting for physical printing and PDF export */
+@page {
+  size: auto;
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  html.dark,
+  body {
+    background: #ffffff !important;
+    color: #12161F !important;
+    color-scheme: light !important;
+    scroll-behavior: auto !important;
+    scroll-snap-type: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-math-grid {
+    background-image: none !important;
+  }
+
+  section,
+  footer {
+    background: #ffffff !important;
+    color: #12161F !important;
+    border-color: #CBD5E1 !important;
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  /* Ensure un-scrolled GSAP sections/cards print visibly even before scrolling */
+  #main-content *,
+  [role="dialog"] * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .dark article,
+  .dark .skill-col,
+  .dark .why-book-card,
+  .dark .gallery-tile {
+    background-color: #ffffff !important;
+    border-color: #CBD5E1 !important;
+    color: #12161F !important;
+  }
+
+  .dark h1,
+  .dark h2,
+  .dark h3,
+  .dark h4 {
+    color: #12161F !important;
+  }
+
+  .dark p,
+  .dark span,
+  .dark li {
+    color: inherit;
+  }
+
+  .sticky {
+    position: static !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  article,
+  figure,
+  .skill-col,
+  .why-book-card,
+  .gallery-tile {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  a[href^="http"]::after {
+    word-break: break-all;
+  }
+}
