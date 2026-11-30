@@ -35,6 +35,9 @@ export function ContactFooter({ onOpenProjects }: ContactFooterProps) {
             <a href="#skills" className="hover:text-[#12161F] dark:hover:text-[#F1F4F9]">
               {t.contact.footerLinks.skills}
             </a>
+            <a href="#services" className="hover:text-[#12161F] dark:hover:text-[#F1F4F9]">
+              {t.contact.footerLinks.services}
+            </a>
             <a href="#gallery" className="hover:text-[#12161F] dark:hover:text-[#F1F4F9]">
               {t.contact.footerLinks.gallery}
             </a>
@@ -43,6 +46,9 @@ export function ContactFooter({ onOpenProjects }: ContactFooterProps) {
             </a>
             <a href="#why-book-me" className="hover:text-[#12161F] dark:hover:text-[#F1F4F9]">
               {t.contact.footerLinks.whyBookMe}
+            </a>
+            <a href="#faq" className="hover:text-[#12161F] dark:hover:text-[#F1F4F9]">
+              {t.contact.footerLinks.faq}
             </a>
           </div>
 

@@ -10,6 +10,7 @@ import { openWhatsAppWithMessage } from '../utils/whatsapp';
 
 const SERVICE_KEYS: BookingServiceKey[] = [
   'computer-repair',
+  'software-installation',
   'cctv-installation',
   'network-setup',
   'graphic-design',

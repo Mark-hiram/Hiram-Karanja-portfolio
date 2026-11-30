@@ -87,6 +87,7 @@ export interface CertificateItem {
 
 export type BookingServiceKey =
   | 'computer-repair'
+  | 'software-installation'
   | 'cctv-installation'
   | 'network-setup'
   | 'graphic-design'
@@ -134,10 +135,10 @@ export interface SocialLinkItem {
 
 export const SOCIAL_LINKS: SocialLinkItem[] = [
   { id: 'github', label: 'GitHub', url: 'https://github.com/Mark-hiram' },
-  { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com' },
-  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com' },
+  { id: 'linkedin', label: 'LinkedIn', url: '' },
+  { id: 'instagram', label: 'Instagram', url: '' },
   { id: 'whatsapp', label: 'WhatsApp', url: `https://wa.me/${WHATSAPP_NUMBER}` },
-  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com' },
+  { id: 'facebook', label: 'Facebook', url: '' },
 ];
 
 // Add real projects below using the ProjectItem fields:

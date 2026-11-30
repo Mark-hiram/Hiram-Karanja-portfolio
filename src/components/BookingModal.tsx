@@ -10,10 +10,12 @@ import { RippleLayer, useRipple } from './RippleLayer';
 interface BookingModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialService?: BookingServiceKey | '';
 }
 
 const SERVICE_KEYS: BookingServiceKey[] = [
   'computer-repair',
+  'software-installation',
   'cctv-installation',
   'network-setup',
   'graphic-design',
@@ -28,10 +30,14 @@ interface BookingErrors {
   details?: string;
 }
 
-export function BookingModal({ isOpen, onClose }: BookingModalProps) {
+export function BookingModal({
+  isOpen,
+  onClose,
+  initialService = '',
+}: BookingModalProps) {
   const { t } = useLanguage();
   const [name, setName] = useState('');
-  const [service, setService] = useState<BookingServiceKey | ''>('');
+  const [service, setService] = useState<BookingServiceKey | ''>(initialService);
   const [preferredDate, setPreferredDate] = useState('');
   const [location, setLocation] = useState('');
   const [details, setDetails] = useState('');
@@ -49,6 +55,9 @@ export function BookingModal({ isOpen, onClose }: BookingModalProps) {
 
   useEffect(() => {
     if (!isOpen) return;
+    setService(initialService);
+    setSubmittedUrl(null);
+    setErrors({});
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
@@ -71,7 +80,7 @@ export function BookingModal({ isOpen, onClose }: BookingModalProps) {
       window.removeEventListener('keydown', handleKeyDown);
       previousFocusRef.current?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, initialService, onClose]);
 
   useEffect(() => {
     if (!submittedUrl) return;

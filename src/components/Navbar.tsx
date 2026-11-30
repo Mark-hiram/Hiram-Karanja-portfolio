@@ -19,6 +19,7 @@ export function Navbar({ onOpenBooking, onOpenProjects }: NavbarProps) {
   const navLinks = [
     { label: t.nav.home, href: '#home' },
     { label: t.nav.projects, href: '#projects', isProjects: true },
+    { label: t.nav.services, href: '#services' },
     { label: t.nav.skills, href: '#skills' },
     { label: t.nav.gallery, href: '#gallery' },
     { label: t.nav.myStory, href: '#my-story' },

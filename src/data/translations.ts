@@ -7,10 +7,12 @@ export interface TranslationContent {
   nav: {
     home: string;
     projects: string;
+    services: string;
     skills: string;
     gallery: string;
     myStory: string;
     whyBookMe: string;
+    faq: string;
     contact: string;
     langSwitchLabel: string;
     openMenu: string;
@@ -176,11 +178,26 @@ export interface TranslationContent {
       home: string;
       doors: string;
       projects: string;
+      services: string;
       skills: string;
       gallery: string;
       myStory: string;
       whyBookMe: string;
+      faq: string;
     };
+  };
+  services: {
+    eyebrow: string;
+    heading: string;
+    subtitle: string;
+    askForQuote: string;
+    bookMe: string;
+    quoteMessage: (serviceTitle: string) => string;
+    items: {
+      id: 'computer-repair' | 'software-installation' | 'network-setup' | 'cctv-installation' | 'graphic-design';
+      title: string;
+      description: string;
+    }[];
   };
   whyBookMe: {
     heading: string;
@@ -188,6 +205,16 @@ export interface TranslationContent {
     reasons: { title: string; description: string }[];
     closingText: string;
     bookMe: string;
+  };
+  faq: {
+    eyebrow: string;
+    heading: string;
+    subtitle: string;
+    items: {
+      id: string;
+      question: string;
+      answer: string;
+    }[];
   };
   booking: {
     title: string;
@@ -199,6 +226,7 @@ export interface TranslationContent {
     servicePlaceholder: string;
     services: {
       'computer-repair': string;
+      'software-installation': string;
       'cctv-installation': string;
       'network-setup': string;
       'graphic-design': string;
@@ -272,10 +300,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
     nav: {
       home: 'Home',
       projects: 'Projects',
+      services: 'Services',
       skills: 'Skills',
       gallery: 'Gallery',
       myStory: 'My Story',
       whyBookMe: 'Why Book Me',
+      faq: 'FAQ',
       contact: 'Contact',
       langSwitchLabel: 'Switch language',
       openMenu: 'Open navigation menu',
@@ -461,11 +491,55 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         home: 'Home',
         doors: 'Doors',
         projects: 'Projects',
+        services: 'Services',
         skills: 'Skills',
         gallery: 'Gallery',
         myStory: 'My Story',
         whyBookMe: 'Why Book Me',
+        faq: 'FAQ',
       },
+    },
+    services: {
+      eyebrow: 'Services',
+      heading: 'Practical technical & design services',
+      subtitle:
+        'Ask for a quote via WhatsApp or book a service directly using the booking form.',
+      askForQuote: 'Ask for a quote',
+      bookMe: 'Book me',
+      quoteMessage: (serviceTitle) =>
+        `Hello Hiram, I would like to ask for a quote for ${serviceTitle}.`,
+      items: [
+        {
+          id: 'computer-repair',
+          title: 'Computer repair',
+          description:
+            'Hardware troubleshooting, upgrades, and repairs to restore reliable computer performance.',
+        },
+        {
+          id: 'software-installation',
+          title: 'Software installation',
+          description:
+            'Clean installation and setup of operating systems, office suites, and essential applications.',
+        },
+        {
+          id: 'network-setup',
+          title: 'Network setup',
+          description:
+            'Configuration and troubleshooting of home, school, or office network connectivity.',
+        },
+        {
+          id: 'cctv-installation',
+          title: 'CCTV installation',
+          description:
+            'Security camera installation, configuration, repairs, and recorded footage recovery.',
+        },
+        {
+          id: 'graphic-design',
+          title: 'Graphic design',
+          description:
+            'Visual materials, posters, and desktop publishing created with Photoshop, Canva, and MS Office.',
+        },
+      ],
     },
     whyBookMe: {
       heading: 'Why book me?',
@@ -510,6 +584,31 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       closingText: "Ready? Tell me what's wrong, and let's solve it.",
       bookMe: 'Book me',
     },
+    faq: {
+      eyebrow: 'FAQ',
+      heading: 'Frequently asked questions',
+      subtitle: 'Quick answers on booking a service, agreeing on pricing, and getting in touch.',
+      items: [
+        {
+          id: 'how-to-book',
+          question: 'How do I book a service?',
+          answer:
+            'Click any "Book me" button on this site, choose the service you need, select your preferred date, add your location and short details, and submit the form to open your prepared booking message in WhatsApp.',
+        },
+        {
+          id: 'how-pricing-agreed',
+          question: 'How is pricing agreed?',
+          answer:
+            'You explain what you need first, and we agree on the cost before any work starts. You can click "Ask for a quote" on any service or send your details through the booking form so everything is clear upfront.',
+        },
+        {
+          id: 'how-to-contact',
+          question: 'How can I contact you?',
+          answer:
+            'You can reach me by email, phone, or WhatsApp in the Contact section below, or click the floating WhatsApp button at the bottom of the screen to start a chat directly.',
+        },
+      ],
+    },
     booking: {
       title: 'Book a service',
       subtitle: 'Fill in the details below and continue in WhatsApp to send your request.',
@@ -520,6 +619,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       servicePlaceholder: 'Select a service',
       services: {
         'computer-repair': 'Computer repair',
+        'software-installation': 'Software installation',
         'cctv-installation': 'CCTV installation',
         'network-setup': 'Network setup',
         'graphic-design': 'Graphic design',
@@ -592,10 +692,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
     nav: {
       home: 'Nyumbani',
       projects: 'Miradi',
+      services: 'Huduma',
       skills: 'Ujuzi',
       gallery: 'Picha',
       myStory: 'Hadithi Yangu',
       whyBookMe: 'Kwa Nini Mimi',
+      faq: 'Maswali',
       contact: 'Wasiliana',
       langSwitchLabel: 'Badilisha lugha',
       openMenu: 'Fungua menyu ya urambazaji',
@@ -938,11 +1040,55 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         home: 'Nyumbani',
         doors: 'Milango',
         projects: 'Miradi',
+        services: 'Huduma',
         skills: 'Ujuzi',
         gallery: 'Picha',
         myStory: 'Hadithi Yangu',
         whyBookMe: 'Kwa Nini Mimi',
+        faq: 'Maswali',
       },
+    },
+    services: {
+      eyebrow: 'Huduma',
+      heading: 'Huduma za kiufundi na ubunifu',
+      subtitle:
+        'Omba bei kupitia WhatsApp au weka miadi ya huduma moja kwa moja kwa kutumia fomu ya miadi.',
+      askForQuote: 'Omba bei',
+      bookMe: 'Weka miadi',
+      quoteMessage: (serviceTitle) =>
+        `Habari Hiram, ningependa kuomba bei kwa huduma ya ${serviceTitle}.`,
+      items: [
+        {
+          id: 'computer-repair',
+          title: 'Ukarabati wa kompyuta',
+          description:
+            'Uchunguzi wa hitilafu za vifaa, uboreshaji, na matengenezo ili kompyuta ifanye kazi kwa uthabiti.',
+        },
+        {
+          id: 'software-installation',
+          title: 'Ufungaji wa programu',
+          description:
+            'Ufungaji na usanidi safi wa mifumo endeshi, MS Office, na programu muhimu za kazi.',
+        },
+        {
+          id: 'network-setup',
+          title: 'Usanidi wa mtandao',
+          description:
+            'Usanidi na utatuzi wa matatizo ya muunganisho wa mtandao nyumbani, shuleni, au ofisini.',
+        },
+        {
+          id: 'cctv-installation',
+          title: 'Ufungaji wa CCTV',
+          description:
+            'Ufungaji wa kamera za usalama, usanidi, ukarabati, na urejeshaji wa video zilizorekodiwa.',
+        },
+        {
+          id: 'graphic-design',
+          title: 'Ubunifu wa picha',
+          description:
+            'Ubunifu wa mabango, nyaraka, na michoro kwa kutumia Photoshop, Canva, na MS Office.',
+        },
+      ],
     },
     whyBookMe: {
       heading: 'Kwa nini uweke miadi nami?',
@@ -989,6 +1135,31 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'Uko tayari? Niambie tatizo ni nini, na tulitatue pamoja.',
       bookMe: 'Weka miadi',
     },
+    faq: {
+      eyebrow: 'Maswali',
+      heading: 'Maswali yanayoulizwa mara kwa mara',
+      subtitle: 'Majibu mafupi kuhusu jinsi ya kuweka miadi, kukubaliana bei, na kuwasiliana nami.',
+      items: [
+        {
+          id: 'how-to-book',
+          question: 'Ninawezaje kuweka miadi ya huduma?',
+          answer:
+            'Bonyeza kitufe chochote cha "Weka miadi" kwenye tovuti hii, chagua huduma unayohitaji, chagua tarehe unayopendelea, weka mahali na maelezo mafupi, kisha utume fomu ili kufungua ujumbe ulioandaliwa kwenye WhatsApp.',
+        },
+        {
+          id: 'how-pricing-agreed',
+          question: 'Bei hukubaliwa vipi?',
+          answer:
+            'Unaeleza unachohitaji kwanza, kisha tunakubaliana gharama kabla kazi yoyote haijaanza. Unaweza kubonyeza "Omba bei" kwenye huduma yoyote au kutuma maelezo yako kupitia fomu ya miadi.',
+        },
+        {
+          id: 'how-to-contact',
+          question: 'Ninawezaje kuwasiliana nawe?',
+          answer:
+            'Unaweza kuwasiliana nami kupitia barua pepe, simu, au WhatsApp katika sehemu ya Mawasiliano hapa chini, au kubonyeza kitufe cha WhatsApp kilicho chini ya skrini.',
+        },
+      ],
+    },
     booking: {
       title: 'Weka miadi ya huduma',
       subtitle: 'Jaza maelezo hapa chini kisha uendelee kwenye WhatsApp kutuma ombi lako.',
@@ -999,6 +1170,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       servicePlaceholder: 'Chagua huduma',
       services: {
         'computer-repair': 'Ukarabati wa kompyuta',
+        'software-installation': 'Ufungaji wa programu',
         'cctv-installation': 'Ufungaji wa CCTV',
         'network-setup': 'Usanidi wa mtandao',
         'graphic-design': 'Ubunifu wa picha',

@@ -12,6 +12,7 @@ import { CertificatesSection } from './components/CertificatesSection';
 import { ContactFooter } from './components/ContactFooter';
 import { ContactSection } from './components/ContactSection';
 import { DoorsSection } from './components/DoorsSection';
+import { FaqSection } from './components/FaqSection';
 import { FeedbackSection } from './components/FeedbackSection';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { GallerySection } from './components/GallerySection';
@@ -21,10 +22,11 @@ import { Navbar } from './components/Navbar';
 import { PullCordThemeSwitch } from './components/PullCordThemeSwitch';
 import { RoomOverlay } from './components/RoomOverlay';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { ServicesSection } from './components/ServicesSection';
 import { SkillsSection } from './components/SkillsSection';
 import { WhyBookMeSection } from './components/WhyBookMeSection';
 import { useLanguage } from './context/LanguageContext';
-import { CERTIFICATES, DoorId } from './data/portfolioData';
+import { BookingServiceKey, CERTIFICATES, DoorId } from './data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -56,10 +58,16 @@ export default function App() {
     getRoomFromLocation()
   );
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookingService, setBookingService] = useState<BookingServiceKey | ''>('');
   const [backToTopVisible, setBackToTopVisible] = useState(false);
   const [gallerySelectedIndex, setGallerySelectedIndex] = useState<number | null>(
     null
   );
+
+  const handleOpenBooking = (service?: BookingServiceKey) => {
+    setBookingService(service ?? '');
+    setBookingOpen(true);
+  };
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
@@ -147,12 +155,12 @@ export default function App() {
       />
 
       <Navbar
-        onOpenBooking={() => setBookingOpen(true)}
+        onOpenBooking={() => handleOpenBooking()}
         onOpenProjects={() => handleOpenRoom('projects')}
       />
 
       <main id="main-content">
-        <HeroSection onOpenBooking={() => setBookingOpen(true)} />
+        <HeroSection onOpenBooking={() => handleOpenBooking()} />
         <DoorsSection activeRoom={activeRoom} onOpenRoom={handleOpenRoom} />
         <SkillsSection />
         <CertificatesSection certificates={CERTIFICATES} />
@@ -161,8 +169,10 @@ export default function App() {
           onSelectIndex={setGallerySelectedIndex}
         />
         <MyStorySection />
-        <WhyBookMeSection onOpenBooking={() => setBookingOpen(true)} />
-        <ContactSection onOpenBooking={() => setBookingOpen(true)} />
+        <ServicesSection onOpenBooking={handleOpenBooking} />
+        <FaqSection />
+        <WhyBookMeSection onOpenBooking={() => handleOpenBooking()} />
+        <ContactSection onOpenBooking={() => handleOpenBooking()} />
         <FeedbackSection />
       </main>
 
@@ -172,7 +182,11 @@ export default function App() {
 
       <BookingModal
         isOpen={bookingOpen}
-        onClose={() => setBookingOpen(false)}
+        initialService={bookingService}
+        onClose={() => {
+          setBookingOpen(false);
+          setBookingService('');
+        }}
       />
 
       <RoomOverlay
