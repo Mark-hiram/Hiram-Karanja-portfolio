@@ -112,7 +112,7 @@ export const PROFILE = {
   email: 'wangarihiramkaranja@gmail.com',
   phone: '0115868897',
   location: 'Nyeri, Kenya',
-  availability: '[AVAILABILITY STATUS]',
+  availability: '',
   flipRoles: ['Software Developer', 'Data Analyst', 'Maths Tutor'] as const,
 };
 
@@ -217,7 +217,7 @@ export const DOORS: DoorConfig[] = [
     plateNumber: '01',
     doorBg: 'bg-[#1E3A8A] dark:bg-[#1E3A8A]',
     doorAccent: 'border-[#93C5FD]/40',
-    summary: 'Software builds, machine learning explorations, and quantitative case studies.',
+    summary: 'Web apps for shopping and public service requests.',
     insideList: [],
   },
   {
@@ -351,7 +351,7 @@ export const STORY_ENTRIES: StoryEntry[] = [
     summary:
       'Started 5 November 2020 and graduated 4 October 2024 (Second Class Honours, Lower Division), building a strong foundation in mathematics, coding, machine learning, and telecommunication & information systems.',
     highlights: [
-      'Bachelor of Science in Mathematics and Computer Science (Cert. No. 6671)',
+      'Bachelor of Science in Mathematics and Computer Science',
       'Foundation in telecommunication, information systems, IoT, and machine learning',
     ],
   },
@@ -419,11 +419,8 @@ export const CERTIFICATES: CertificateItem[] = [
     title: 'Bachelor of Science in Mathematics and Computer Science',
     issuer: 'Meru University of Science and Technology',
     year: '4 Oct 2024',
-    credentialId: 'Second Class Honours (Lower Division) · Cert No. 6671',
+    credentialId: 'Second Class Honours (Lower Division)',
     focus: 'Mathematics, Computer Science, Telecommunication & Information Systems',
-    attachmentUrl: '/assets/aistudio/my_degree_certificate__0fa0f094.pdf',
-    attachmentName: 'BSc Degree Certificate',
-    attachmentType: 'pdf',
   },
   {
     id: 'cert-alx-gd',
@@ -511,9 +508,6 @@ export const CERTIFICATES: CertificateItem[] = [
     year: '28 Nov 2019',
     credentialId: 'Adm No: 3407 · Distinctions (MS Word & Publisher), Credit Pass (Windows, Excel, Access, PowerPoint, Internet)',
     focus: 'Introduction to Computers, MS Office Suite, Desktop Publishing & 24 WPM Typing',
-    attachmentUrl: '/assets/aistudio/computer_packages_certificate_25e5092c.pdf',
-    attachmentName: 'Computer Packages Certificate',
-    attachmentType: 'pdf',
   },
   {
     id: 'cert-kcse',
@@ -522,14 +516,11 @@ export const CERTIFICATES: CertificateItem[] = [
     year: '2019',
     credentialId: 'Mean Grade C+ (Plus) · Computer Studies B+, Maths B- · KCSE/19 3903533',
     focus: 'Eight subjects examined including Computer Studies (B+), Mathematics (B-), Geography (B-), CRE (B-), English & Kiswahili (C+)',
-    attachmentUrl: '/assets/aistudio/my_kcse_certificate_2e6000c3.pdf',
-    attachmentName: 'KCSE Certificate',
-    attachmentType: 'pdf',
   },
   {
     id: 'cert-kcpe',
     title: 'Kenya Certificate of Primary Education (K.C.P.E)',
-    issuer: '[PRIMARY SCHOOL NAME]',
+    issuer: '',
     year: '01/2007 – 10/2015',
     credentialId: 'Achieved B',
     focus: 'Primary Education Qualification',

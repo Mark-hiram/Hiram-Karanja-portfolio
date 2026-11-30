@@ -311,8 +311,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       items: {
         projects: {
           label: 'Projects',
-          summary:
-            'Software builds, machine learning explorations, and quantitative case studies.',
+          summary: 'Web apps for shopping and public service requests.',
           insideList: [],
         },
         skills: {
@@ -632,8 +631,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       items: {
         projects: {
           label: 'Miradi',
-          summary:
-            'Kazi za uundaji wa programu, tafiti za ujifunzaji wa mashine, na uchambuzi wa takwimu.',
+          summary: 'Web apps for shopping and public service requests.',
           insideList: [],
         },
         skills: {
@@ -782,7 +780,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'cert-degree': {
           title: 'Shahada ya Kwanza ya Hisabati na Sayansi ya Kompyuta',
           focus: 'Hisabati, Sayansi ya Kompyuta, Mawasiliano na Mifumo ya Habari',
-          credentialId: 'Daraja la Pili (Lower Division) · Nambari 6671',
+          credentialId: 'Daraja la Pili (Lower Division)',
         },
         'cert-alx-gd': {
           title: 'Ubunifu wa Picha — Cheti cha Mafanikio (ALX)',
@@ -878,7 +876,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
           summary:
             'Nilianza 5 Novemba 2020 na kuhitimu 4 Oktoba 2024 (Daraja la Pili — Lower Division), nikijenga msingi imara katika hisabati, uandishi wa msimbo, ujifunzaji wa mashine, na mifumo ya mawasiliano.',
           highlights: [
-            'Shahada ya Kwanza katika Hisabati na Sayansi ya Kompyuta (Nambari 6671)',
+            'Shahada ya Kwanza katika Hisabati na Sayansi ya Kompyuta',
             'Msingi katika mawasiliano ya simu, mifumo ya habari, IoT, na ujifunzaji wa mashine',
           ],
         },
