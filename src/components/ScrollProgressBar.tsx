@@ -35,7 +35,7 @@ export function ScrollProgressBar() {
   return (
     <div
       aria-hidden="true"
-      className="print:hidden pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-[#D4DBE4]/35 dark:bg-[#263042]/45"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] bg-[#D4DBE4]/35 dark:bg-[#263042]/45"
     >
       <div
         ref={barRef}

@@ -16,7 +16,6 @@ export interface TranslationContent {
     openMenu: string;
     closeMenu: string;
     bookMe: string;
-    printPortfolio: string;
   };
   pullCord: {
     toLight: string;
@@ -94,6 +93,9 @@ export interface TranslationContent {
     eyebrow: string;
     heading: string;
     subtitle: string;
+    sortingLabel: string;
+    sortingDone: string;
+    replaySort: string;
     groups: Record<
       string,
       {
@@ -110,6 +112,9 @@ export interface TranslationContent {
     showingCount: (count: number) => string;
     verifyBtn: string;
     viewFileBtn: string;
+    flipToDetails: string;
+    flipBack: string;
+    detailsAriaLabel: (title: string) => string;
     items: Record<
       string,
       {
@@ -159,8 +164,9 @@ export interface TranslationContent {
     emailPrefix: string;
     copyEmail: string;
     copied: string;
+    emailCopiedToast: string;
+    dismissToast: string;
     bookMe: string;
-    printPortfolio: string;
     availabilityLabel: string;
     academicLabel: string;
     locationLabel: string;
@@ -275,7 +281,6 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       openMenu: 'Open navigation menu',
       closeMenu: 'Close navigation menu',
       bookMe: 'Book me',
-      printPortfolio: 'Print / PDF',
     },
     pullCord: {
       toLight: 'Pull cord to switch to light mode',
@@ -367,6 +372,9 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       heading: 'Core tools & mathematical foundations',
       subtitle:
         'Structured across software engineering, quantitative analysis, and mathematical communication.',
+      sortingLabel: 'Capability index',
+      sortingDone: 'Sorted',
+      replaySort: 'Replay sort',
       groups: {
         'software-systems': {
           domain: 'Software, Systems & Design',
@@ -409,6 +417,9 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         `Showing ${count} credential${count === 1 ? '' : 's'}`,
       verifyBtn: 'Verify',
       viewFileBtn: 'View file',
+      flipToDetails: 'Click or tap for details',
+      flipBack: 'Flip back',
+      detailsAriaLabel: (title) => `Show details for ${title}`,
       items: {},
     },
     gallery: {
@@ -437,10 +448,11 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       subtitle:
         "Whether it's a software build, an analytical study, or one-to-one mathematics tutoring, reach out directly below.",
       emailPrefix: 'Email',
-      copyEmail: 'Copy email',
+      copyEmail: 'Copy Email to Clipboard',
       copied: 'Copied',
+      emailCopiedToast: 'Email copied to clipboard',
+      dismissToast: 'Dismiss notification',
       bookMe: 'Book me',
-      printPortfolio: 'Print / Save PDF',
       availabilityLabel: 'Availability Status',
       academicLabel: 'Academic Background',
       locationLabel: 'Location',
@@ -520,7 +532,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       detailsLabel: 'Short details *',
       detailsPlaceholder: 'Briefly describe the task, device, or setup needed...',
       submitBtn: 'Continue to WhatsApp',
-      whatsappNotice: 'Press send in WhatsApp to complete your request.',
+      whatsappNotice: 'Message prepared. Press send in WhatsApp.',
       openWhatsappAgain: 'Open WhatsApp',
       errors: {
         nameRequired: 'Please enter your name.',
@@ -590,7 +602,6 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       openMenu: 'Fungua menyu ya urambazaji',
       closeMenu: 'Funga menyu ya urambazaji',
       bookMe: 'Weka miadi',
-      printPortfolio: 'Chapisha / PDF',
     },
     pullCord: {
       toLight: 'Vuta kamba kubadili kuwa mwanga',
@@ -720,6 +731,9 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       heading: 'Zana kuu na misingi ya hisabati',
       subtitle:
         'Imewekwa katika uhandisi wa programu, uchambuzi wa takwimu, na mawasiliano ya kihisabati.',
+      sortingLabel: 'Mpangilio wa ujuzi',
+      sortingDone: 'Imepangwa',
+      replaySort: 'Rudia mpangilio',
       groups: {
         'software-systems': {
           domain: 'Programu, Mifumo na Ubunifu',
@@ -761,6 +775,9 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       showingCount: (count) => `Inaonyesha vyeti ${count}`,
       verifyBtn: 'Thibitisha',
       viewFileBtn: 'Tazama faili',
+      flipToDetails: 'Bofya au gusa kuona maelezo',
+      flipBack: 'Geuza nyuma',
+      detailsAriaLabel: (title) => `Onyesha maelezo ya ${title}`,
       items: {
         'cert-degree': {
           title: 'Shahada ya Kwanza ya Hisabati na Sayansi ya Kompyuta',
@@ -909,10 +926,11 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       subtitle:
         'Iwe ni ujenzi wa programu, uchambuzi wa data, au mafunzo ya hisabati ya mtu mmoja mmoja, wasiliana nami moja kwa moja hapa chini.',
       emailPrefix: 'Barua pepe',
-      copyEmail: 'Nakili barua pepe',
+      copyEmail: 'Nakili Barua Pepe',
       copied: 'Imenakiliwa',
+      emailCopiedToast: 'Barua pepe imenakiliwa',
+      dismissToast: 'Funga arifa',
       bookMe: 'Weka miadi',
-      printPortfolio: 'Chapisha / Hifadhi PDF',
       availabilityLabel: 'Hali ya Upatikanaji',
       academicLabel: 'Historia ya Masomo',
       locationLabel: 'Mahali',
@@ -994,7 +1012,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
       detailsLabel: 'Maelezo mafupi *',
       detailsPlaceholder: 'Eleza kwa ufupi kazi, kifaa, au mpangilio unaohitajika...',
       submitBtn: 'Endelea kwenye WhatsApp',
-      whatsappNotice: 'Bonyeza tuma kwenye WhatsApp kukamilisha ombi lako.',
+      whatsappNotice: 'Ujumbe umeandaliwa. Bonyeza tuma katika WhatsApp.',
       openWhatsappAgain: 'Fungua WhatsApp',
       errors: {
         nameRequired: 'Tafadhali andika jina lako.',

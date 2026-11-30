@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
 import { STORY_ENTRIES } from '../data/portfolioData';
 import { useSectionEntrance } from '../hooks/useSectionEntrance';
+import { AnimatedHeading } from './AnimatedHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,6 +13,8 @@ export function MyStorySection() {
   const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const yearDisplayRef = useRef<HTMLDivElement>(null);
+  const timelineTrackRef = useRef<HTMLDivElement>(null);
+  const timelineFillRef = useRef<HTMLDivElement>(null);
   const entryRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   useSectionEntrance(sectionRef, containerRef);
@@ -24,6 +27,25 @@ export function MyStorySection() {
     if (!sectionRef.current) return;
 
     const ctx = gsap.context(() => {
+      if (!prefersReduced && timelineTrackRef.current && timelineFillRef.current) {
+        gsap.fromTo(
+          timelineFillRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: timelineTrackRef.current,
+              start: 'top 68%',
+              end: 'bottom 62%',
+              scrub: true,
+            },
+          }
+        );
+      } else if (timelineFillRef.current) {
+        gsap.set(timelineFillRef.current, { scaleY: 1 });
+      }
+
       entryRefs.current.forEach((entryEl, idx) => {
         if (!entryEl) return;
 
@@ -81,15 +103,17 @@ export function MyStorySection() {
           <p className="font-mono-tabular text-xs font-medium text-[#1D4ED8] dark:text-[#4F83FF]">
             {t.story.eyebrow}
           </p>
-          <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-5xl dark:text-[#F1F4F9]">
-            {t.story.heading}
-          </h2>
+          <AnimatedHeading
+            as="h2"
+            text={t.story.heading}
+            className="font-display mt-2 text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-5xl dark:text-[#F1F4F9]"
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left: Large Sticky Scroll-Changing Year */}
-          <div className="lg:col-span-5 print:hidden">
-            <div className="sticky top-24 print:static rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#141923]">
+          <div className="lg:col-span-5">
+            <div className="sticky top-24 rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#141923]">
               <div className="font-mono-tabular text-xs text-[#556070] dark:text-[#94A3B8]">
                 {t.story.activeMarker} · 0{activeIndex + 1} / 0{STORY_ENTRIES.length}
               </div>
@@ -110,7 +134,7 @@ export function MyStorySection() {
               </div>
 
               {/* Interactive year jump selector */}
-              <div className="print:hidden mt-5 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap gap-2">
                 {STORY_ENTRIES.map((item, idx) => (
                   <button
                     key={item.id}
@@ -135,10 +159,25 @@ export function MyStorySection() {
             </div>
           </div>
 
-          {/* Right: Education and Experience Milestones */}
-          <div className="space-y-8 lg:col-span-7">
+          {/* Right: Education and Experience Milestones with scroll-filling timeline line */}
+          <div
+            ref={timelineTrackRef}
+            className="relative space-y-8 pl-7 sm:pl-10 lg:col-span-7"
+          >
+            {/* Vertical background track & scroll-driven fill */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-6 left-2.5 top-6 w-[2px] overflow-hidden rounded-full bg-[#D4DBE4] sm:left-3 dark:bg-[#263042]"
+            >
+              <div
+                ref={timelineFillRef}
+                className="h-full w-full origin-top scale-y-0 rounded-full bg-[#1D4ED8] dark:bg-[#4F83FF]"
+              />
+            </div>
+
             {STORY_ENTRIES.map((entry, idx) => {
               const isActive = idx === activeIndex;
+              const isReached = idx <= activeIndex;
               const sText = t.story.entries[entry.id];
               const title = sText?.title ?? entry.title;
               const summary = sText?.summary ?? entry.summary;
@@ -150,12 +189,21 @@ export function MyStorySection() {
                   ref={(el) => {
                     entryRefs.current[idx] = el;
                   }}
-                  className={`rounded-2xl border p-6 transition-colors duration-300 sm:p-8 ${
+                  className={`relative rounded-2xl border p-6 transition-colors duration-300 sm:p-8 ${
                     isActive
                       ? 'border-[#1D4ED8]/50 bg-white shadow-md dark:border-[#4F83FF]/50 dark:bg-[#141923]'
                       : 'border-[#D4DBE4] bg-white/80 dark:border-[#263042] dark:bg-[#141923]/70'
                   }`}
                 >
+                  {/* Milestone dot marker on the timeline rail */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -left-[1.45rem] top-7 h-3 w-3 rounded-full border-2 transition-colors duration-300 sm:-left-[2.1rem] ${
+                      isReached
+                        ? 'border-[#1D4ED8] bg-[#1D4ED8] dark:border-[#4F83FF] dark:bg-[#4F83FF]'
+                        : 'border-[#CBD5E1] bg-[#F7F8FA] dark:border-[#334155] dark:bg-[#0B0E14]'
+                    }`}
+                  />
                   <div className="font-mono-tabular flex flex-wrap items-center gap-2 text-xs text-[#556070] dark:text-[#94A3B8]">
                     <span className="font-semibold text-[#1D4ED8] dark:text-[#4F83FF]">
                       {entry.year}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ArrowLeft, Image as ImageIcon, Layers, Printer } from 'lucide-react';
+import { ArrowLeft, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import {
   CertificateItem,
@@ -11,10 +11,11 @@ import {
   SKILL_GROUPS,
 } from '../data/portfolioData';
 import { hasPlaceholder, validText } from '../utils/placeholders';
-import { triggerPrint } from '../utils/print';
+import { AnimatedHeading } from './AnimatedHeading';
 import { CertificatesManager } from './CertificatesManager';
 import { GalleryPlate } from './GalleryPlate';
 import { ProjectStackDeck } from './ProjectStackDeck';
+import { SkillIconBadge } from './SkillIconBadge';
 
 interface RoomOverlayProps {
   activeRoom: DoorId | null;
@@ -121,35 +122,24 @@ export function RoomOverlay({
       aria-label={
         activeRoom === 'projects' ? t.projects.pageHeading : doorText.label
       }
-      className="fixed inset-0 z-50 overflow-y-auto bg-[#F7F8FA] text-[#12161F] print:static print:inset-auto print:overflow-visible print:bg-white print:text-[#12161F] dark:bg-[#0B0E14] dark:text-[#F1F4F9]"
+      className="fixed inset-0 z-50 overflow-y-auto bg-[#F7F8FA] text-[#12161F] dark:bg-[#0B0E14] dark:text-[#F1F4F9]"
     >
       <div
         ref={contentRef}
-        className="mx-auto max-w-6xl px-4 pb-24 pt-6 print:px-0 print:pb-6 print:pt-2 sm:px-6 sm:pb-28 sm:pt-10"
+        className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6 sm:pb-28 sm:pt-10"
       >
         {/* Top Bar with Language Switcher & Room Number (leaves space on right for PullCordThemeSwitch) */}
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#D4DBE4] pb-5 pr-14 print:mb-6 print:pr-0 print:border-[#CBD5E1] sm:pr-20 dark:border-[#263042]">
+        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[#D4DBE4] pb-5 pr-14 sm:pr-20 dark:border-[#263042]">
           <div className="font-mono-tabular text-xs text-[#556070] dark:text-[#94A3B8]">
             {t.doors.roomLabel} {doorMeta.plateNumber} ·{' '}
             {activeRoom === 'projects' ? t.projects.pageHeading : doorText.label}
           </div>
 
-          <div className="print:hidden flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={triggerPrint}
-              aria-label={t.nav.printPortfolio}
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4DBE4] bg-white px-3 py-1.5 text-xs font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#141923] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
-            >
-              <Printer aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>{t.nav.printPortfolio}</span>
-            </button>
-
-            <div
-              role="group"
-              aria-label={t.nav.langSwitchLabel}
-              className="flex items-center rounded-lg border border-[#D4DBE4] bg-[#EEF1F5] p-0.5 shrink-0 dark:border-[#263042] dark:bg-[#141923]"
-            >
+          <div
+            role="group"
+            aria-label={t.nav.langSwitchLabel}
+            className="flex items-center rounded-lg border border-[#D4DBE4] bg-[#EEF1F5] p-0.5 shrink-0 dark:border-[#263042] dark:bg-[#141923]"
+          >
               <button
                 type="button"
                 onClick={() => setLang('en')}
@@ -174,25 +164,28 @@ export function RoomOverlay({
               >
                 SW
               </button>
-            </div>
           </div>
         </div>
 
         {/* Room Heading */}
         {activeRoom === 'projects' ? (
           <div className="mb-10 max-w-2xl">
-            <h1 className="font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              {t.projects.pageHeading}
-            </h1>
+            <AnimatedHeading
+              as="h1"
+              text={t.projects.pageHeading}
+              className="font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl"
+            />
             <p className="mt-4 text-base leading-relaxed text-[#556070] sm:text-lg dark:text-[#94A3B8]">
               {t.projects.pageIntro}
             </p>
           </div>
         ) : (
           <div className="mb-10 max-w-2xl">
-            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              {doorText.label}
-            </h2>
+            <AnimatedHeading
+              as="h2"
+              text={doorText.label}
+              className="font-display text-3xl font-bold tracking-tight sm:text-4xl"
+            />
             <p className="mt-2 text-base text-[#556070] dark:text-[#94A3B8]">
               {doorText.summary}
             </p>
@@ -210,15 +203,19 @@ export function RoomOverlay({
 
         {activeRoom === 'skills' && (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {SKILL_GROUPS.map((group) => {
+            {SKILL_GROUPS.map((group, idx) => {
               const gText = t.skills.groups[group.id] ?? group;
               return (
                 <div
                   key={group.id}
                   className="rounded-2xl border border-[#D4DBE4] bg-white p-6 dark:border-[#263042] dark:bg-[#141923]"
                 >
-                  <div className="flex items-center gap-2 text-[#1D4ED8] dark:text-[#4F83FF]">
-                    <Layers aria-hidden="true" className="h-4 w-4" />
+                  <div className="flex items-center gap-2.5">
+                    <SkillIconBadge
+                      groupId={group.id}
+                      delayMs={idx * 110}
+                      scrollContainerRef={scrollContainerRef}
+                    />
                     <h3 className="font-display text-lg font-bold text-[#12161F] dark:text-[#F1F4F9]">
                       {gText.domain}
                     </h3>
@@ -308,7 +305,7 @@ export function RoomOverlay({
           left: 'calc(env(safe-area-inset-left, 0px) + 1.25rem)',
           bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
         }}
-        className="print:hidden fixed z-20 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#D4DBE4] bg-white/95 px-5 py-2.5 text-sm font-semibold text-[#12161F] shadow-lg backdrop-blur-md transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#141923]/95 dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:text-[#4F83FF] dark:focus-visible:outline-[#4F83FF]"
+        className="fixed z-20 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#D4DBE4] bg-white/95 px-5 py-2.5 text-sm font-semibold text-[#12161F] shadow-lg backdrop-blur-md transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#141923]/95 dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:text-[#4F83FF] dark:focus-visible:outline-[#4F83FF]"
       >
         <ArrowLeft aria-hidden="true" className="h-4 w-4" />
         {t.doors.backToDoors}

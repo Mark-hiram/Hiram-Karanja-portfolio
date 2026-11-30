@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../context/LanguageContext';
-import { DOORS, DoorId, PROJECTS } from '../data/portfolioData';
+import { DOORS, DoorId } from '../data/portfolioData';
 import { useSectionEntrance } from '../hooks/useSectionEntrance';
-import { hasPlaceholder, validText } from '../utils/placeholders';
+import { hasPlaceholder } from '../utils/placeholders';
+import { AnimatedHeading } from './AnimatedHeading';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -165,23 +166,23 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
     );
   };
 
-  const visibleProjects = PROJECTS.filter((p) => Boolean(validText(p.title)));
-
   return (
     <section
       id="doors"
       ref={sectionRef}
       className="snap-start scroll-mt-16 border-b border-[#D4DBE4] bg-[#EEF1F5] py-16 sm:py-24 dark:border-[#263042] dark:bg-[#141923]"
     >
-      <div ref={containerRef} className="print:hidden mx-auto max-w-6xl px-4 sm:px-6">
+      <div ref={containerRef} className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="font-mono-tabular text-xs font-medium text-[#1D4ED8] dark:text-[#4F83FF]">
               {t.doors.eyebrow}
             </p>
-            <h2 className="font-display mt-2 max-w-xl text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-4xl dark:text-[#F1F4F9]">
-              {t.doors.heading}
-            </h2>
+            <AnimatedHeading
+              as="h2"
+              text={t.doors.heading}
+              className="font-display mt-2 max-w-xl text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-4xl dark:text-[#F1F4F9]"
+            />
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[#556070] dark:text-[#94A3B8]">
             {t.doors.subtitle}
@@ -318,113 +319,6 @@ export function DoorsSection({ activeRoom, onOpenRoom }: DoorsSectionProps) {
           })}
         </div>
       </div>
-
-      {/* Print-only Projects Summary so main portfolio PDF export includes My Projects */}
-      {visibleProjects.length > 0 && (
-        <div className="mx-auto hidden max-w-6xl px-4 print:block sm:px-6">
-          <div className="mb-6">
-            <p className="font-mono-tabular text-xs font-medium text-[#1D4ED8]">
-              {t.projects.eyebrow}
-            </p>
-            <h2 className="font-display mt-1 text-3xl font-bold tracking-tight text-[#12161F]">
-              {t.projects.pageHeading}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#556070]">
-              {t.projects.pageIntro}
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {visibleProjects.map((project, idx) => {
-              const pText = t.projects.items[project.id];
-              const title = validText(pText?.title) ?? validText(project.title) ?? '';
-              const category = validText(pText?.category) ?? validText(project.category);
-              const year = validText(project.year);
-              const description = validText(pText?.description) ?? validText(project.description);
-              const role = validText(pText?.role) ?? validText(project.role);
-              const impactStat = validText(pText?.impactStat) ?? validText(project.impactStat);
-              const features = (pText?.features ?? project.features ?? []).filter(
-                (f) => !hasPlaceholder(f) && Boolean(f.trim())
-              );
-              const tools = project.tools.filter(
-                (tool) => !hasPlaceholder(tool) && Boolean(tool.trim())
-              );
-              const liveUrl = validText(project.liveUrl);
-              const repoUrl = validText(project.repoUrl);
-
-              return (
-                <article
-                  key={project.id}
-                  className="rounded-2xl border border-[#CBD5E1] bg-white p-5"
-                >
-                  <div className="font-mono-tabular flex flex-wrap items-center gap-2 text-xs text-[#1D4ED8]">
-                    <span>0{idx + 1}</span>
-                    {category && (
-                      <>
-                        <span>/</span>
-                        <span>{category}</span>
-                      </>
-                    )}
-                    {year && (
-                      <>
-                        <span>·</span>
-                        <span className="text-[#556070]">{year}</span>
-                      </>
-                    )}
-                  </div>
-
-                  <h3 className="font-display mt-2 text-xl font-bold text-[#12161F]">
-                    {title}
-                  </h3>
-
-                  {role && (
-                    <p className="mt-1 text-xs font-semibold text-[#556070]">
-                      {t.projects.roleLabel}: <span className="text-[#12161F]">{role}</span>
-                    </p>
-                  )}
-
-                  {impactStat && (
-                    <p className="mt-2 text-xs font-semibold text-[#115E59]">
-                      {t.projects.impactLabel}: {impactStat}
-                    </p>
-                  )}
-
-                  {description && (
-                    <p className="mt-2 text-sm leading-relaxed text-[#556070]">
-                      {description}
-                    </p>
-                  )}
-
-                  {features.length > 0 && (
-                    <p className="mt-2 text-xs text-[#556070]">
-                      <span className="font-semibold text-[#12161F]">
-                        {t.projects.featuresLabel}:{' '}
-                      </span>
-                      {features.join(' · ')}
-                    </p>
-                  )}
-
-                  {tools.length > 0 && (
-                    <p className="mt-1.5 text-xs text-[#556070]">
-                      <span className="font-semibold text-[#12161F]">
-                        {t.projects.toolsLabel}:{' '}
-                      </span>
-                      {tools.join(', ')}
-                    </p>
-                  )}
-
-                  {(liveUrl || repoUrl) && (
-                    <div className="font-mono-tabular mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#1D4ED8]">
-                      {liveUrl && <span>{t.projects.liveDemoLabel}: {liveUrl}</span>}
-                      {repoUrl && <span>{t.projects.codeLabel}: {repoUrl}</span>}
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </section>
   );
 }

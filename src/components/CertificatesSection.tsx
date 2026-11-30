@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { CertificateItem } from '../data/portfolioData';
 import { useSectionEntrance } from '../hooks/useSectionEntrance';
+import { AnimatedHeading } from './AnimatedHeading';
 import { CertificatesManager } from './CertificatesManager';
 
 interface CertificatesSectionProps {
@@ -26,9 +27,11 @@ export function CertificatesSection({ certificates }: CertificatesSectionProps) 
             <p className="font-mono-tabular text-xs font-medium text-[#1D4ED8] dark:text-[#4F83FF]">
               {t.certificates.eyebrow}
             </p>
-            <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-4xl dark:text-[#F1F4F9]">
-              {t.certificates.heading}
-            </h2>
+            <AnimatedHeading
+              as="h2"
+              text={t.certificates.heading}
+              className="font-display mt-2 text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-4xl dark:text-[#F1F4F9]"
+            />
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[#556070] dark:text-[#94A3B8]">
             {t.certificates.subtitle}

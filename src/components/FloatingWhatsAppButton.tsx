@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { RippleLayer, useRipple } from './RippleLayer';
 
 const WHATSAPP_CHAT_URL =
   'https://wa.me/254115868897?text=Hello%20Hiram%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20ask%20about%20your%20services.';
@@ -13,6 +14,7 @@ export function FloatingWhatsAppButton({
   hiddenByModal,
 }: FloatingWhatsAppButtonProps) {
   const [hasDomPopup, setHasDomPopup] = useState(false);
+  const whatsappRipple = useRipple();
 
   // Detect any open modal/pop-up dialog (excluding the full-page RoomOverlay)
   useEffect(() => {
@@ -48,15 +50,18 @@ export function FloatingWhatsAppButton({
           ? 'calc(env(safe-area-inset-bottom, 0px) + 4.75rem)'
           : 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
       }}
-      className="print:hidden fixed z-[55] transition-[bottom] duration-200 ease-out motion-reduce:transition-none"
+      className="fixed z-[55] transition-[bottom] duration-200 ease-out motion-reduce:transition-none"
     >
       <a
         href={WHATSAPP_CHAT_URL}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with me on WhatsApp"
+        onPointerDown={whatsappRipple.onPointerDown}
+        onClick={whatsappRipple.onKeyboardClick}
         className="group relative flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-[#15803D] text-white shadow-lg transition-transform duration-200 hover:scale-105 hover:bg-[#166534] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8] motion-reduce:transition-none motion-reduce:hover:scale-100 dark:border-[#86EFAC]/30 dark:focus-visible:outline-[#4F83FF]"
       >
+        <RippleLayer ripples={whatsappRipple.ripples} />
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"

@@ -25,7 +25,6 @@ import { SkillsSection } from './components/SkillsSection';
 import { WhyBookMeSection } from './components/WhyBookMeSection';
 import { useLanguage } from './context/LanguageContext';
 import { CERTIFICATES, DoorId } from './data/portfolioData';
-import { prepareForPrint } from './utils/print';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,13 +70,11 @@ export default function App() {
   useEffect(() => {
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener('load', refresh);
-    window.addEventListener('beforeprint', prepareForPrint);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(refresh).catch(() => {});
     }
     return () => {
       window.removeEventListener('load', refresh);
-      window.removeEventListener('beforeprint', prepareForPrint);
     };
   }, []);
 
@@ -154,7 +151,7 @@ export default function App() {
         onOpenProjects={() => handleOpenRoom('projects')}
       />
 
-      <main id="main-content" className={activeRoom ? 'print:hidden' : undefined}>
+      <main id="main-content">
         <HeroSection onOpenBooking={() => setBookingOpen(true)} />
         <DoorsSection activeRoom={activeRoom} onOpenRoom={handleOpenRoom} />
         <SkillsSection />
@@ -169,11 +166,7 @@ export default function App() {
         <FeedbackSection />
       </main>
 
-      <div className={activeRoom ? 'print:hidden' : undefined}>
-        <ContactFooter
-          onOpenProjects={() => handleOpenRoom('projects')}
-        />
-      </div>
+      <ContactFooter onOpenProjects={() => handleOpenRoom('projects')} />
 
       <BackToTopButton onVisibilityChange={setBackToTopVisible} />
 

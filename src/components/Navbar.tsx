@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Calendar, Menu, Printer, X } from 'lucide-react';
+import { Calendar, Menu, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/portfolioData';
-import { triggerPrint } from '../utils/print';
+import { RippleLayer, useRipple } from './RippleLayer';
 
 interface NavbarProps {
   onOpenBooking: () => void;
@@ -13,6 +13,8 @@ export function Navbar({ onOpenBooking, onOpenProjects }: NavbarProps) {
   const { lang, setLang, t } = useLanguage();
   const [now, setNow] = useState<Date>(() => new Date());
   const [mobileOpen, setMobileOpen] = useState(false);
+  const desktopBookRipple = useRipple();
+  const mobileBookRipple = useRipple();
 
   const navLinks = [
     { label: t.nav.home, href: '#home' },
@@ -51,7 +53,7 @@ export function Navbar({ onOpenBooking, onOpenProjects }: NavbarProps) {
   };
 
   return (
-    <header className="print:hidden sticky top-0 z-40 w-full border-b border-[#D4DBE4] bg-[#F7F8FA]/90 backdrop-blur-md transition-colors duration-300 dark:border-[#263042] dark:bg-[#0B0E14]/90">
+    <header className="sticky top-0 z-40 w-full border-b border-[#D4DBE4] bg-[#F7F8FA]/90 backdrop-blur-md transition-colors duration-300 dark:border-[#263042] dark:bg-[#0B0E14]/90">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 pr-14 sm:gap-4 sm:px-6 sm:pr-20 lg:gap-6">
         {/* Zone 1: Brand wordmark */}
         <a
@@ -140,20 +142,14 @@ export function Navbar({ onOpenBooking, onOpenProjects }: NavbarProps) {
 
           <button
             type="button"
-            onClick={triggerPrint}
-            title={t.nav.printPortfolio}
-            aria-label={t.nav.printPortfolio}
-            className="hidden min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4DBE4] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 md:inline-flex dark:border-[#263042] dark:bg-[#141923] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
+            onPointerDown={desktopBookRipple.onPointerDown}
+            onClick={(e) => {
+              desktopBookRipple.onKeyboardClick(e);
+              onOpenBooking();
+            }}
+            className="relative hidden min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 sm:inline-flex dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
           >
-            <Printer aria-hidden="true" className="h-3.5 w-3.5" />
-            <span className="hidden xl:inline">{t.nav.printPortfolio}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenBooking}
-            className="hidden min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 sm:inline-flex dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
-          >
+            <RippleLayer ripples={desktopBookRipple.ripples} />
             <Calendar aria-hidden="true" className="h-3.5 w-3.5" />
             {t.nav.bookMe}
           </button>
@@ -182,30 +178,20 @@ export function Navbar({ onOpenBooking, onOpenProjects }: NavbarProps) {
             <span className="font-mono-tabular text-xs text-[#556070] dark:text-[#94A3B8]">
               {formattedDate} · {formattedTime}
             </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  triggerPrint();
-                }}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4DBE4] bg-white px-3 py-1.5 text-xs font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-[#1D4ED8] dark:border-[#263042] dark:bg-[#141923] dark:text-[#F1F4F9]"
-              >
-                <Printer aria-hidden="true" className="h-3.5 w-3.5" />
-                {t.nav.printPortfolio}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenBooking();
-                }}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-[#1D4ED8] sm:hidden dark:bg-[#4F83FF] dark:text-[#0B0E14]"
-              >
-                <Calendar aria-hidden="true" className="h-3.5 w-3.5" />
-                {t.nav.bookMe}
-              </button>
-            </div>
+            <button
+              type="button"
+              onPointerDown={mobileBookRipple.onPointerDown}
+              onClick={(e) => {
+                mobileBookRipple.onKeyboardClick(e);
+                setMobileOpen(false);
+                onOpenBooking();
+              }}
+              className="relative inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-[#1D4ED8] sm:hidden dark:bg-[#4F83FF] dark:text-[#0B0E14]"
+            >
+              <RippleLayer ripples={mobileBookRipple.ripples} />
+              <Calendar aria-hidden="true" className="h-3.5 w-3.5" />
+              {t.nav.bookMe}
+            </button>
           </div>
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {navLinks.map((link) => (

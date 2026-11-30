@@ -3,6 +3,8 @@ import { ExternalLink, MessageCircle, Star } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { BookingServiceKey, CLIENT_FEEDBACK } from '../data/portfolioData';
 import { useSectionEntrance } from '../hooks/useSectionEntrance';
+import { AnimatedHeading } from './AnimatedHeading';
+import { RippleLayer, useRipple } from './RippleLayer';
 import { hasPlaceholder, validText } from '../utils/placeholders';
 import { openWhatsAppWithMessage } from '../utils/whatsapp';
 
@@ -38,6 +40,8 @@ export function FeedbackSection() {
   const [mayPublish, setMayPublish] = useState(false);
   const [errors, setErrors] = useState<FeedbackErrors>({});
   const [submittedUrl, setSubmittedUrl] = useState<string | null>(null);
+  const submitRipple = useRipple();
+  const openAgainRipple = useRipple();
 
   const approvedFeedback = CLIENT_FEEDBACK.filter(
     (item) =>
@@ -121,9 +125,7 @@ export function FeedbackSection() {
     <section
       id="feedback"
       ref={sectionRef}
-      className={`snap-start scroll-mt-16 border-b border-[#D4DBE4] bg-[#EEF1F5] py-16 sm:py-24 dark:border-[#263042] dark:bg-[#141923] ${
-        approvedFeedback.length === 0 ? 'print:hidden' : ''
-      }`}
+      className="snap-start scroll-mt-16 border-b border-[#D4DBE4] bg-[#EEF1F5] py-16 sm:py-24 dark:border-[#263042] dark:bg-[#141923]"
     >
       <div ref={containerRef} className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -131,9 +133,11 @@ export function FeedbackSection() {
             <p className="font-mono-tabular text-xs font-medium text-[#1D4ED8] dark:text-[#4F83FF]">
               {t.feedback.eyebrow}
             </p>
-            <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-4xl dark:text-[#F1F4F9]">
-              {t.feedback.heading}
-            </h2>
+            <AnimatedHeading
+              as="h2"
+              text={t.feedback.heading}
+              className="font-display mt-2 text-3xl font-bold tracking-tight text-balance text-[#12161F] sm:text-4xl dark:text-[#F1F4F9]"
+            />
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[#556070] dark:text-[#94A3B8]">
             {t.feedback.subtitle}
@@ -149,7 +153,7 @@ export function FeedbackSection() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className={`print:hidden rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#0B0E14] ${
+            className={`rounded-2xl border border-[#D4DBE4] bg-white p-6 shadow-xs sm:p-8 dark:border-[#263042] dark:bg-[#0B0E14] ${
               approvedFeedback.length > 0 ? 'lg:col-span-6' : ''
             }`}
           >
@@ -361,8 +365,11 @@ export function FeedbackSection() {
                   href={submittedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-semibold underline focus-visible:outline-2 focus-visible:outline-[#1D4ED8]"
+                  onPointerDown={openAgainRipple.onPointerDown}
+                  onClick={openAgainRipple.onKeyboardClick}
+                  className="relative inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold underline focus-visible:outline-2 focus-visible:outline-[#1D4ED8]"
                 >
+                  <RippleLayer ripples={openAgainRipple.ripples} />
                   {t.feedback.openWhatsappAgain}
                   <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
                 </a>
@@ -372,8 +379,11 @@ export function FeedbackSection() {
             <div className="mt-6 flex justify-end border-t border-[#EEF1F5] pt-4 dark:border-[#263042]">
               <button
                 type="submit"
-                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] sm:w-auto dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
+                onPointerDown={submitRipple.onPointerDown}
+                onClick={submitRipple.onKeyboardClick}
+                className="relative inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] sm:w-auto dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
               >
+                <RippleLayer ripples={submitRipple.ripples} />
                 <MessageCircle aria-hidden="true" className="h-4 w-4" />
                 {t.feedback.submitBtn}
               </button>

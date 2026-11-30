@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
-import { ArrowUpRight, Calendar, Check, Copy, Mail, Phone, Printer } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Calendar, Check, Copy, Mail, Phone, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { PROFILE, SOCIAL_LINKS, SocialLinkItem } from '../data/portfolioData';
 import { useSectionEntrance } from '../hooks/useSectionEntrance';
 import { validText } from '../utils/placeholders';
-import { triggerPrint } from '../utils/print';
+import { AnimatedHeading } from './AnimatedHeading';
+import { RippleLayer, useRipple } from './RippleLayer';
 
 function SocialIcon({ id }: { id: SocialLinkItem['id'] }) {
   if (id === 'github') {
@@ -87,17 +88,66 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   useSectionEntrance(sectionRef, containerRef);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [toastVisible, setToastVisible] = useState(false);
+  const bookRipple = useRipple();
+  const whatsappRipple = useRipple();
+  const buttonTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   const availability = validText(PROFILE.availability);
   const visibleSocialLinks = SOCIAL_LINKS.filter((item) => Boolean(validText(item.url)));
 
+  useEffect(() => {
+    return () => {
+      if (buttonTimerRef.current) window.clearTimeout(buttonTimerRef.current);
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showCopyFeedback = () => {
+    if (buttonTimerRef.current) window.clearTimeout(buttonTimerRef.current);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+
+    setCopiedEmail(true);
+    setToastVisible(true);
+
+    buttonTimerRef.current = window.setTimeout(() => {
+      setCopiedEmail(false);
+    }, 2200);
+
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastVisible(false);
+    }, 3500);
+  };
+
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(PROFILE.email);
-      setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2200);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(PROFILE.email);
+        showCopyFeedback();
+        return;
+      }
+      throw new Error('Clipboard API unavailable');
     } catch {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = PROFILE.email;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showCopyFeedback();
+          return;
+        }
+      } catch {
+        // Ignore fallback failure
+      }
       setCopiedEmail(false);
+      setToastVisible(false);
     }
   };
 
@@ -114,9 +164,11 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
               <p className="font-mono-tabular text-xs font-medium text-[#1D4ED8] dark:text-[#4F83FF]">
                 {t.contact.eyebrow}
               </p>
-              <h2 className="font-display mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-balance sm:text-5xl">
-                {t.contact.heading}
-              </h2>
+              <AnimatedHeading
+                as="h2"
+                text={t.contact.heading}
+                className="font-display mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-balance sm:text-5xl"
+              />
               <p className="mt-4 max-w-xl text-base text-[#556070] dark:text-[#94A3B8]">
                 {t.contact.subtitle}
               </p>
@@ -125,7 +177,7 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] break-all print:border print:border-[#CBD5E1] print:bg-white print:text-[#12161F] sm:break-normal sm:whitespace-nowrap shrink-0 dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
+                  className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-lg bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] break-all sm:break-normal sm:whitespace-nowrap shrink-0 dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
                 >
                   <Mail aria-hidden="true" className="h-4 w-4 shrink-0" />
                   <span>
@@ -135,7 +187,7 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
 
                 <a
                   href={`tel:${PROFILE.phone}`}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-5 py-2.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] print:border-[#CBD5E1] print:bg-white whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-5 py-2.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
                 >
                   <Phone aria-hidden="true" className="h-4 w-4" />
                   {PROFILE.phone}
@@ -144,7 +196,7 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="print:hidden inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D4DBE4] bg-white px-4 py-2.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D4DBE4] bg-white px-4 py-2.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
                 >
                   {copiedEmail ? (
                     <>
@@ -161,20 +213,16 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
 
                 <button
                   type="button"
-                  onClick={onOpenBooking}
-                  className="print:hidden inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#1D4ED8]/35 bg-[#EEF1F5] px-4 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-[#1D4ED8] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#4F83FF]/40 dark:bg-[#0B0E14] dark:text-[#4F83FF] dark:hover:bg-[#4F83FF] dark:hover:text-[#0B0E14]"
+                  onPointerDown={bookRipple.onPointerDown}
+                  onClick={(e) => {
+                    bookRipple.onKeyboardClick(e);
+                    onOpenBooking();
+                  }}
+                  className="relative inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#1D4ED8]/35 bg-[#EEF1F5] px-4 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-colors hover:bg-[#1D4ED8] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#4F83FF]/40 dark:bg-[#0B0E14] dark:text-[#4F83FF] dark:hover:bg-[#4F83FF] dark:hover:text-[#0B0E14]"
                 >
+                  <RippleLayer ripples={bookRipple.ripples} />
                   <Calendar aria-hidden="true" className="h-4 w-4" />
                   {t.contact.bookMe}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={triggerPrint}
-                  className="print:hidden inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D4DBE4] bg-white px-4 py-2.5 text-sm font-semibold text-[#12161F] transition-colors hover:bg-[#EEF1F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:bg-[#1B2230]"
-                >
-                  <Printer aria-hidden="true" className="h-4 w-4" />
-                  {t.contact.printPortfolio}
                 </button>
               </div>
             </div>
@@ -217,27 +265,65 @@ export function ContactSection({ onOpenBooking }: ContactSectionProps) {
                 aria-label={t.contact.socialLabel}
                 className="flex flex-wrap items-center gap-2.5"
               >
-                {visibleSocialLinks.map((social) => (
-                  <a
-                    key={social.id}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t.contact.socialAriaLabel(social.label)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-3.5 py-2 text-xs font-semibold text-[#12161F] transition-colors hover:border-[#1D4ED8] hover:bg-[#EEF1F5] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:bg-[#1B2230] dark:hover:text-[#4F83FF]"
-                  >
-                    <SocialIcon id={social.id} />
-                    <span>{social.label}</span>
-                    <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 opacity-70 print:hidden" />
-                    <span className="font-mono-tabular hidden text-[11px] font-normal text-[#556070] print:inline">
-                      ({social.url})
-                    </span>
-                  </a>
-                ))}
+                {visibleSocialLinks.map((social) => {
+                  const isWhatsApp = social.id === 'whatsapp';
+                  return (
+                    <a
+                      key={social.id}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t.contact.socialAriaLabel(social.label)}
+                      onPointerDown={isWhatsApp ? whatsappRipple.onPointerDown : undefined}
+                      onClick={isWhatsApp ? whatsappRipple.onKeyboardClick : undefined}
+                      className="relative inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-3.5 py-2 text-xs font-semibold text-[#12161F] transition-colors hover:border-[#1D4ED8] hover:bg-[#EEF1F5] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:bg-[#1B2230] dark:hover:text-[#4F83FF]"
+                    >
+                      {isWhatsApp && <RippleLayer ripples={whatsappRipple.ripples} />}
+                      <SocialIcon id={social.id} />
+                      <span>{social.label}</span>
+                      <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 opacity-70" />
+                    </a>
+                  );
+                })}
               </nav>
             </div>
           )}
         </div>
+      </div>
+
+      {/* Toast notification for Copy Email to Clipboard */}
+      <div
+        role="status"
+        aria-live="polite"
+        style={{
+          left: 'calc(env(safe-area-inset-left, 0px) + 1.25rem)',
+          bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
+        }}
+        className="pointer-events-none fixed z-[60] max-w-[calc(100vw-2.5rem)] sm:max-w-sm"
+      >
+        {toastVisible && (
+          <div className="pointer-events-auto flex items-start gap-3 rounded-xl border border-[#115E59]/30 bg-white px-4 py-3 text-[#12161F] shadow-xl backdrop-blur-md transition-opacity duration-200 motion-reduce:transition-none dark:border-[#5EEAD4]/30 dark:bg-[#141923] dark:text-[#F1F4F9]">
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#115E59]/12 text-[#115E59] dark:bg-[#5EEAD4]/15 dark:text-[#5EEAD4]">
+              <Check aria-hidden="true" className="h-3.5 w-3.5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold">
+                {t.contact.emailCopiedToast}
+              </p>
+              <p className="font-mono-tabular mt-0.5 truncate text-[11px] text-[#556070] dark:text-[#94A3B8]">
+                {PROFILE.email}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToastVisible(false)}
+              aria-label={t.contact.dismissToast}
+              className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#556070] transition-colors hover:bg-[#EEF1F5] hover:text-[#12161F] focus-visible:outline-2 focus-visible:outline-[#1D4ED8] dark:text-[#94A3B8] dark:hover:bg-[#1B2230] dark:hover:text-[#F1F4F9]"
+            >
+              <X aria-hidden="true" className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

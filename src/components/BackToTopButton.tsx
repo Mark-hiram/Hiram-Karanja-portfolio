@@ -87,7 +87,7 @@ export function BackToTopButton({ onVisibilityChange }: BackToTopButtonProps) {
         right: 'calc(env(safe-area-inset-right, 0px) + 1.25rem)',
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)',
       }}
-      className="print:hidden fixed z-40 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D4DBE4] bg-white/95 px-4 py-2 text-xs font-semibold text-[#12161F] opacity-0 shadow-md backdrop-blur-md transition-colors duration-200 hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#141923]/95 dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:text-[#4F83FF] dark:focus-visible:outline-[#4F83FF]"
+      className="fixed z-40 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#D4DBE4] bg-white/95 px-4 py-2 text-xs font-semibold text-[#12161F] opacity-0 shadow-md backdrop-blur-md transition-colors duration-200 hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#141923]/95 dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:text-[#4F83FF] dark:focus-visible:outline-[#4F83FF]"
     >
       <ArrowUp aria-hidden="true" className="h-4 w-4" />
       <span>{t.backToTop}</span>

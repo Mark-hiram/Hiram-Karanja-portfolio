@@ -11,11 +11,11 @@ export function ContactFooter({ onOpenProjects }: ContactFooterProps) {
   const availability = validText(PROFILE.availability);
 
   return (
-    <footer className="bg-[#F7F8FA] pb-28 pt-10 text-[#12161F] print:py-6 sm:pb-24 dark:bg-[#0B0E14] dark:text-[#F1F4F9]">
+    <footer className="bg-[#F7F8FA] pb-28 pt-10 text-[#12161F] sm:pb-24 dark:bg-[#0B0E14] dark:text-[#F1F4F9]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Bottom Footer Row: Site Links & Copyright */}
         <div className="flex flex-col justify-between gap-6 text-sm text-[#556070] sm:flex-row sm:items-center dark:text-[#94A3B8]">
-          <div className="print:hidden flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a href="#home" className="hover:text-[#12161F] dark:hover:text-[#F1F4F9]">
               {t.contact.footerLinks.home}
             </a>

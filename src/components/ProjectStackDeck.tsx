@@ -17,7 +17,9 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { ProjectIconKey, ProjectItem } from '../data/portfolioData';
+import { usePrefersReducedMotion } from '../hooks/useReducedMotion';
 import { hasPlaceholder, validText } from '../utils/placeholders';
+import { TiltCard } from './TiltCard';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -58,28 +60,76 @@ function AppProjectIcon({
 function DeviceMockup({
   project,
   title,
+  scrollContainerRef,
 }: {
   project: ProjectItem;
   title: string;
+  scrollContainerRef?: RefObject<HTMLDivElement | null>;
 }) {
+  const prefersReduced = usePrefersReducedMotion();
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [revealed, setRevealed] = useState<boolean>(prefersReduced);
   const imageSrc = validText(project.image);
+
+  useEffect(() => {
+    if (!imageSrc) return;
+    if (prefersReduced) {
+      setRevealed(true);
+      return;
+    }
+
+    const el = frameRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setRevealed(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry || !entry.isIntersecting) return;
+        setRevealed(true);
+        observer.disconnect();
+      },
+      {
+        root: scrollContainerRef?.current ?? null,
+        threshold: 0.2,
+      }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [imageSrc, prefersReduced, scrollContainerRef]);
+
   if (!imageSrc) return null;
+
+  const curtainOverlay = !prefersReduced && (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 z-10 origin-right bg-[#EEF1F5] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#141923] ${
+        revealed ? 'scale-x-0' : 'scale-x-100'
+      }`}
+    >
+      <div className="absolute inset-y-0 left-0 w-1 bg-[#1D4ED8]/70 dark:bg-[#4F83FF]/75" />
+    </div>
+  );
 
   if (project.device === 'phone') {
     return (
-      <div className="flex items-center justify-center py-2">
+      <div ref={frameRef} className="flex items-center justify-center py-2">
         <div className="relative w-[220px] rounded-[2.2rem] border-[6px] border-[#1E293B] bg-[#0F172A] p-2 shadow-xl sm:w-[240px] dark:border-[#334155]">
           <div
             aria-hidden="true"
             className="mx-auto mb-2 h-3.5 w-16 rounded-full bg-[#1E293B]"
           />
-          <div className="overflow-hidden rounded-[1.5rem] bg-white dark:bg-[#0B0E14]">
+          <div className="relative overflow-hidden rounded-[1.5rem] bg-white dark:bg-[#0B0E14]">
             <img
               src={imageSrc}
               alt={validText(project.imageAlt) ?? title}
               referrerPolicy="no-referrer"
               className="aspect-[9/16] w-full object-cover"
             />
+            {curtainOverlay}
           </div>
           <div
             aria-hidden="true"
@@ -91,18 +141,19 @@ function DeviceMockup({
   }
 
   return (
-    <div className="flex flex-col items-center justify-center">
+    <div ref={frameRef} className="flex flex-col items-center justify-center">
       <div className="w-full rounded-t-xl border-[6px] border-[#1E293B] bg-[#0F172A] p-1.5 shadow-xl dark:border-[#334155]">
         <div className="mb-1 flex items-center justify-center">
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#475569]" />
         </div>
-        <div className="overflow-hidden rounded-sm bg-white dark:bg-[#0B0E14]">
+        <div className="relative overflow-hidden rounded-sm bg-white dark:bg-[#0B0E14]">
           <img
             src={imageSrc}
             alt={validText(project.imageAlt) ?? title}
             referrerPolicy="no-referrer"
             className="aspect-video w-full object-cover"
           />
+          {curtainOverlay}
         </div>
       </div>
       <div
@@ -355,7 +406,7 @@ export function ProjectStackDeck({
         <div
           role="group"
           aria-label={t.projects.filterLabel}
-          className="mb-8 flex flex-wrap items-center gap-2.5 print:hidden"
+          className="mb-8 flex flex-wrap items-center gap-2.5"
         >
           <button
             type="button"
@@ -417,19 +468,23 @@ export function ProjectStackDeck({
                 ref={(el) => {
                   cardRefs.current[index] = el;
                 }}
-                onClick={(e) => {
-                  if (!hasCaseStudy) return;
-                  if ((e.target as HTMLElement).closest('a, button')) return;
-                  openProjectDetails(project.raw.id, e.currentTarget);
-                }}
                 style={isTall ? undefined : { top: `${stickyTop}px` }}
-                className={`${
-                  isTall ? 'relative' : 'sticky'
-                } print:static print:shadow-none print:break-inside-avoid origin-top ${
-                  hasCaseStudy ? 'cursor-pointer hover:border-[#1D4ED8]/60 dark:hover:border-[#4F83FF]/60' : ''
-                } rounded-3xl border border-[#D4DBE4] bg-white p-6 shadow-lg transition-colors sm:p-10 lg:p-12 dark:border-[#263042] dark:bg-[#141923]`}
+                className={`${isTall ? 'relative' : 'sticky'} origin-top`}
               >
-                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+                <TiltCard
+                  maxTilt={2.2}
+                  onClick={(e) => {
+                    if (!hasCaseStudy) return;
+                    if ((e.target as HTMLElement).closest('a, button')) return;
+                    openProjectDetails(project.raw.id, e.currentTarget);
+                  }}
+                  className={`${
+                    hasCaseStudy
+                      ? 'cursor-pointer hover:border-[#1D4ED8]/60 dark:hover:border-[#4F83FF]/60'
+                      : ''
+                  } rounded-3xl border border-[#D4DBE4] bg-white p-6 shadow-lg transition-colors sm:p-10 lg:p-12 dark:border-[#263042] dark:bg-[#141923]`}
+                >
+                  <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
                   {/* Text Column: always above screenshot on small screens, alternates left/right on lg+ */}
                   <div
                     className={`order-1 flex flex-col justify-between ${
@@ -546,7 +601,7 @@ export function ProjectStackDeck({
                                 onClick={(e) =>
                                   openProjectDetails(project.raw.id, e.currentTarget)
                                 }
-                                className="print:hidden inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-4 py-2 text-xs font-semibold text-[#12161F] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:text-[#4F83FF]"
+                                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4DBE4] bg-[#F7F8FA] px-4 py-2 text-xs font-semibold text-[#12161F] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:border-[#263042] dark:bg-[#0B0E14] dark:text-[#F1F4F9] dark:hover:border-[#4F83FF] dark:hover:text-[#4F83FF]"
                               >
                                 <span>{t.projects.viewDetails}</span>
                                 <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -561,10 +616,7 @@ export function ProjectStackDeck({
                                 className="inline-flex min-h-[44px] items-center gap-1.5 text-[#1D4ED8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:text-[#4F83FF]"
                               >
                                 <span>{project.liveLabel}</span>
-                                <ArrowUpRight aria-hidden="true" className="h-4 w-4 print:hidden" />
-                                <span className="font-mono-tabular hidden text-xs font-normal text-[#556070] print:inline">
-                                  ({project.liveUrl})
-                                </span>
+                                <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                               </a>
                             )}
 
@@ -576,10 +628,7 @@ export function ProjectStackDeck({
                                 className="inline-flex min-h-[44px] items-center gap-1.5 text-[#556070] hover:text-[#12161F] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] dark:text-[#94A3B8] dark:hover:text-[#F1F4F9]"
                               >
                                 <span>{project.repoLabel}</span>
-                                <ArrowUpRight aria-hidden="true" className="h-4 w-4 print:hidden" />
-                                <span className="font-mono-tabular hidden text-xs font-normal text-[#556070] print:inline">
-                                  ({project.repoUrl})
-                                </span>
+                                <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                               </a>
                             )}
                           </div>
@@ -595,10 +644,15 @@ export function ProjectStackDeck({
                         isEven ? 'lg:order-2' : 'lg:order-1'
                       } lg:col-span-6`}
                     >
-                      <DeviceMockup project={project.raw} title={project.title} />
+                      <DeviceMockup
+                        project={project.raw}
+                        title={project.title}
+                        scrollContainerRef={scrollContainerRef}
+                      />
                     </div>
                   )}
-                </div>
+                  </div>
+                </TiltCard>
               </article>
             );
           })}
@@ -615,7 +669,7 @@ export function ProjectStackDeck({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeProjectDetails();
           }}
-          className="print:hidden fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs sm:p-6"
+          className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs sm:p-6"
         >
           <div className="my-auto w-full max-w-3xl rounded-3xl border border-[#D4DBE4] bg-white p-6 text-[#12161F] shadow-2xl sm:p-8 dark:border-[#263042] dark:bg-[#141923] dark:text-[#F1F4F9]">
             <div className="flex items-start justify-between gap-4 border-b border-[#EEF1F5] pb-5 dark:border-[#263042]">

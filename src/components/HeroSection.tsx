@@ -3,6 +3,10 @@ import gsap from 'gsap';
 import { ArrowDownRight, Calendar, RotateCw } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { PROFILE } from '../data/portfolioData';
+import { AnimatedHeading } from './AnimatedHeading';
+import { HeroCodeWindow } from './HeroCodeWindow';
+import { HeroMathSymbols } from './HeroMathSymbols';
+import { RippleLayer, useRipple } from './RippleLayer';
 
 interface HeroSectionProps {
   onOpenBooking: () => void;
@@ -15,7 +19,9 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
   const [nextIndex, setNextIndex] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
   const [isFlipping, setIsFlipping] = useState(false);
+  const bookRipple = useRipple();
 
+  const sectionRef = useRef<HTMLElement>(null);
   const flipCardRef = useRef<HTMLDivElement>(null);
   const heroLeftRef = useRef<HTMLDivElement>(null);
   const heroRightRef = useRef<HTMLDivElement>(null);
@@ -98,9 +104,12 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
   return (
     <section
       id="home"
+      ref={sectionRef}
       className="bg-math-grid snap-start scroll-mt-16 relative overflow-hidden border-b border-[#D4DBE4] py-14 sm:py-20 lg:py-24 dark:border-[#263042]"
     >
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10">
+      <HeroMathSymbols containerRef={sectionRef} />
+
+      <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10">
         {/* Left Column: Intro + Ring-Bound Flip Calendar + CTAs */}
         <div
           ref={heroLeftRef}
@@ -110,12 +119,13 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
             {PROFILE.discipline} · {PROFILE.university} · {PROFILE.graduationYear}
           </p>
 
-          <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-balance text-[#12161F] sm:text-5xl lg:text-[3.5rem] dark:text-[#F1F4F9]">
-            {t.hero.greetingPrefix} {PROFILE.name}.
-            <span className="mt-2 block text-[#556070] dark:text-[#94A3B8]">
-              {t.hero.iAmA}
-            </span>
-          </h1>
+          <AnimatedHeading
+            as="h1"
+            text={`${t.hero.greetingPrefix} ${PROFILE.name}.`}
+            subline={t.hero.iAmA}
+            sublineClassName="mt-2 block text-[#556070] dark:text-[#94A3B8]"
+            className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-balance text-[#12161F] sm:text-5xl lg:text-[3.5rem] dark:text-[#F1F4F9]"
+          />
 
           {/* Ring-Bound Flip Calendar */}
           <div
@@ -178,11 +188,11 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
                       </span>
                       <RotateCw
                         aria-hidden="true"
-                        className="print:hidden h-4 w-4 shrink-0 text-[#556070] dark:text-[#94A3B8]"
+                        className="h-4 w-4 shrink-0 text-[#556070] dark:text-[#94A3B8]"
                       />
                     </div>
 
-                    <div className="print:hidden mt-3 flex items-center justify-between border-t border-[#EEF1F5] pt-2 text-xs text-[#556070] dark:border-[#263042] dark:text-[#94A3B8]">
+                    <div className="mt-3 flex items-center justify-between border-t border-[#EEF1F5] pt-2 text-xs text-[#556070] dark:border-[#263042] dark:text-[#94A3B8]">
                       <span className="font-mono-tabular">
                         0{roleIndex + 1} / 0{roles.length}
                       </span>
@@ -199,7 +209,7 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
           </p>
 
           {/* Action Buttons */}
-          <div className="print:hidden mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
               href="#contact"
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:bg-[#4F83FF] dark:text-[#0B0E14] dark:hover:bg-[#3B71F7]"
@@ -217,13 +227,20 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
 
             <button
               type="button"
-              onClick={onOpenBooking}
-              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1D4ED8]/35 bg-[#EEF1F5] px-6 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#4F83FF]/40 dark:bg-[#141923] dark:text-[#4F83FF] dark:hover:bg-[#4F83FF] dark:hover:text-[#0B0E14]"
+              onPointerDown={bookRipple.onPointerDown}
+              onClick={(e) => {
+                bookRipple.onKeyboardClick(e);
+                onOpenBooking();
+              }}
+              className="relative inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#1D4ED8]/35 bg-[#EEF1F5] px-6 py-2.5 text-sm font-semibold text-[#1D4ED8] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1D4ED8] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8] whitespace-nowrap shrink-0 dark:border-[#4F83FF]/40 dark:bg-[#141923] dark:text-[#4F83FF] dark:hover:bg-[#4F83FF] dark:hover:text-[#0B0E14]"
             >
+              <RippleLayer ripples={bookRipple.ripples} />
               <Calendar aria-hidden="true" className="h-4 w-4" />
               {t.hero.bookMe}
             </button>
           </div>
+
+          <HeroCodeWindow />
         </div>
 
         {/* Right Column: Graduation Portrait */}
