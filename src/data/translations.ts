@@ -824,6 +824,20 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
             'kituo cha msaada',
           ],
         },
+        'personal-portfolio': {
+          title: 'Tovuti ya Wasifu Binafsi',
+          category: 'Programu ya Wavuti',
+          description:
+            'Tovuti yangu inayojirekebisha kwenye skrini zote kwa ajili ya kuonyesha miradi, ujuzi na huduma zangu, pamoja na njia rahisi kwa wateja kuwasiliana na kuweka miadi nami. Imejengwa kwa msaada wa zana za AI.',
+          features: [
+            'mandhari ya mwanga na giza',
+            'kadi za miradi zenye uhuishaji',
+            'huduma',
+            'maswali ya mara kwa mara',
+            'kuweka miadi kupitia WhatsApp',
+            'maoni ya wateja',
+          ],
+        },
       },
     },
     skills: {
@@ -985,7 +999,7 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'story-hospital': {
           title: 'Mwanafunzi wa Vitendo — Mtaalamu wa TEHAMA',
           summary:
-            'Nilitoa usaidizi wa TEHAMA hospitalini kote, usimamizi wa mtandao, usimamizi wa data, na matengenezo ya vifaa na mifumo ya usalama.',
+            'Kuanzia 15 Mei 2023 hadi 7 Julai 2023, nilitoa usaidizi wa TEHAMA hospitalini kote, usimamizi wa mtandao, usimamizi wa data, na matengenezo ya vifaa na mifumo ya usalama.',
           highlights: [
             'Usaidizi wa watumiaji katika Mfumo wa Habari wa Hospitali (HMIS) na Windows',
             'Matengenezo ya kompyuta, ufungaji wa programu, CCTV na mifumo ya intercom',

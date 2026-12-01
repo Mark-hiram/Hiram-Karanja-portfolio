@@ -205,6 +205,26 @@ export const PROJECTS: ProjectItem[] = [
     repoUrl: 'https://github.com/Mark-hiram/hudumalink_public_service_request_system',
     liveUrl: 'https://hudumalinkpublicservicerequestsyste.vercel.app/',
   },
+  {
+    id: 'personal-portfolio',
+    title: 'Personal Portfolio Website',
+    category: 'Web App',
+    year: '2026',
+    description:
+      'My responsive portfolio for showing my projects, skills and services, with a simple way for clients to contact and book me. Built with the help of AI tools.',
+    features: [
+      'light and dark themes',
+      'animated project cards',
+      'services',
+      'FAQ',
+      'WhatsApp booking',
+      'client feedback',
+    ],
+    tools: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'GSAP'],
+    icon: 'code',
+    device: 'laptop',
+    liveUrl: 'https://hiram-karanja.onrender.com/',
+  },
 ];
 
 export const HAS_REAL_PROJECTS = PROJECTS.some(
@@ -358,13 +378,13 @@ export const STORY_ENTRIES: StoryEntry[] = [
   },
   {
     id: 'story-hospital',
-    year: '05/2023 – 08/2023',
+    year: '05/2023 – 07/2023',
     type: 'Experience',
     title: 'Attaché (IT Specialist)',
-    organisation: 'Nyeri Provincial General Hospital',
+    organisation: 'Nyeri County Referral Hospital',
     location: 'Nyeri, Kenya',
     summary:
-      'Delivered hospital-wide IT support, network administration, data management, and hardware/security infrastructure maintenance.',
+      'From 15 May 2023 to 7 July 2023, delivered hospital-wide IT support, network administration, data management, and hardware/security infrastructure maintenance.',
     highlights: [
       'End-user support in the Hospital Management Information System & Windows environment',
       'Computer repair, software installation, CCTV & intercom installation and footage recovery',
