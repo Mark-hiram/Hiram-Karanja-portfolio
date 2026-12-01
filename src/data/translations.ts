@@ -929,12 +929,12 @@ export const TRANSLATIONS: Record<Language, TranslationContent> = {
         'cert-packages': {
           title: 'Cheti cha TEHAMA na Programu za Kompyuta',
           focus: 'Utangulizi wa Kompyuta, MS Office Suite, Uchapishaji na Uchapaji 24 WPM',
-          credentialId: 'Nambari 3407 · Ufaulu wa Juu (MS Word & Publisher) na Credit Pass',
+          credentialId: 'Ufaulu wa Juu (MS Word & Publisher) na Credit Pass',
         },
         'cert-kcse': {
           title: 'Cheti cha Elimu ya Sekondari Kenya (K.C.S.E)',
           focus: 'Masomo manane yakiwemo Computer Studies (B+), Hisabati (B-), Jiografia (B-), CRE (B-), Kiingereza na Kiswahili (C+)',
-          credentialId: 'Daraja la C+ (Plus) · KCSE/19 3903533',
+          credentialId: 'Daraja la C+ (Plus)',
         },
         'cert-kcpe': {
           title: 'Cheti cha Elimu ya Msingi Kenya (K.C.P.E)',

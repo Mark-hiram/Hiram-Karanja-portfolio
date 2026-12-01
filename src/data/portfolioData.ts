@@ -527,7 +527,7 @@ export const CERTIFICATES: CertificateItem[] = [
     title: 'ICT & Computer Packages Certificate',
     issuer: 'Muguru Boys High School (Kangema)',
     year: '28 Nov 2019',
-    credentialId: 'Adm No: 3407 · Distinctions (MS Word & Publisher), Credit Pass (Windows, Excel, Access, PowerPoint, Internet)',
+    credentialId: 'Distinctions (MS Word & Publisher), Credit Pass (Windows, Excel, Access, PowerPoint, Internet)',
     focus: 'Introduction to Computers, MS Office Suite, Desktop Publishing & 24 WPM Typing',
   },
   {
@@ -535,7 +535,7 @@ export const CERTIFICATES: CertificateItem[] = [
     title: 'Kenya Certificate of Secondary Education (K.C.S.E)',
     issuer: 'Kenya National Examinations Council · Muguru Secondary School',
     year: '2019',
-    credentialId: 'Mean Grade C+ (Plus) · Computer Studies B+, Maths B- · KCSE/19 3903533',
+    credentialId: 'Mean Grade C+ (Plus) · Computer Studies B+, Maths B-',
     focus: 'Eight subjects examined including Computer Studies (B+), Mathematics (B-), Geography (B-), CRE (B-), English & Kiswahili (C+)',
   },
   {
